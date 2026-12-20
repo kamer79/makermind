@@ -116,6 +116,20 @@
     .blueprint-title { font-size:13px; color:#f1f5f9; font-weight:600; }
     .blueprint-sub { font-size:11px; color:var(--text3); margin-top:2px; }
     .btn-blueprint { background:linear-gradient(135deg,var(--amber),#d97706); color:#0a0a0f; font-weight:700; border-radius:10px; padding:9px 15px; font-size:12px; border:none; cursor:pointer; font-family:inherit; white-space:nowrap; flex-shrink:0; }
+    .tasks-section { padding:0 20px 14px; }
+    .tasks-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+    .tasks-count { font-size:11px; color:var(--text2); }
+    .progress-track { height:6px; background:var(--surface3); border-radius:4px; overflow:hidden; margin-bottom:10px; }
+    .progress-fill { height:100%; background:linear-gradient(90deg,var(--amber),var(--green)); border-radius:4px; transition:width .25s; }
+    .task-row { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); }
+    .task-row input[type=checkbox] { width:20px; height:20px; accent-color:var(--amber); flex-shrink:0; }
+    .task-text { flex:1; font-size:14px; color:var(--text); word-break:break-word; }
+    .task-text.done { color:var(--text3); text-decoration:line-through; }
+    .task-del { background:transparent; border:none; color:var(--text3); font-size:16px; cursor:pointer; padding:4px 8px; }
+    .tasks-add { display:flex; gap:8px; margin-top:10px; }
+    .card-progress { margin-top:10px; }
+    .card-progress .progress-track { margin-bottom:4px; height:5px; }
+    .card-progress-label { font-size:10px; color:var(--text2); }
     .btn-blueprint:disabled { opacity:0.45; cursor:not-allowed; }
     .blueprint-output { background:#050810; border:1px solid #1e3a5f; border-radius:11px; padding:14px; margin-top:10px; font-size:12px; line-height:1.85; color:#e2e8f0; max-height:320px; overflow-y:auto; white-space:pre-wrap; }
     .blueprint-output h2 { font-size:12px; font-weight:700; color:var(--amber); margin:12px 0 6px; letter-spacing:0.06em; }
@@ -365,6 +379,10 @@
 
     <div class="settings-section">
       <div class="settings-section-title">Data</div>
+      <div class="section-hint">Your projects live only on this device. Export a backup file now and then, and use it to move to a new phone.</div>
+      <button onclick="exportData()" style="background:transparent;color:var(--amber);border:1px solid rgba(245,158,11,0.35);border-radius:10px;padding:10px 16px;font-size:13px;cursor:pointer;font-family:inherit;width:100%;text-align:left;margin-bottom:10px;">⬇ Export backup (JSON)</button>
+      <button onclick="document.getElementById('import-file').click()" style="background:transparent;color:var(--green);border:1px solid rgba(16,185,129,0.35);border-radius:10px;padding:10px 16px;font-size:13px;cursor:pointer;font-family:inherit;width:100%;text-align:left;margin-bottom:10px;">⬆ Import backup (JSON)</button>
+      <input type="file" id="import-file" accept="application/json,.json" style="display:none" onchange="importData(event)" />
       <button onclick="clearAllProjects()" style="background:transparent;color:var(--red);border:1px solid rgba(239,68,68,0.25);border-radius:10px;padding:10px 16px;font-size:13px;cursor:pointer;font-family:inherit;width:100%;text-align:left;margin-bottom:10px;">🗑 Clear all projects</button>
       <button onclick="resetDefaults()" style="background:transparent;color:var(--text3);border:1px solid var(--border);border-radius:10px;padding:10px 16px;font-size:13px;cursor:pointer;font-family:inherit;width:100%;text-align:left;">↺ Restore default categories & statuses</button>
     </div>
@@ -380,7 +398,7 @@
       <div class="about-app-tag">AI Project Copilot for Makers &amp; Builders</div>
       <div class="about-motto">Build. Break. Learn.</div>
       <div class="about-version-wrap">
-        <span class="about-version">v2.0.0-alpha1 · PWA</span>
+        <span class="about-version">v2.0.0 · PWA</span>
         <button onclick="checkForUpdate()" style="background:transparent;color:var(--amber);border:1px solid rgba(245,158,11,0.3);border-radius:20px;padding:5px 14px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;">↻ Check for Update</button>
       </div>
     </div>
@@ -390,13 +408,15 @@
         <div class="about-card">
           <div style="padding:14px 16px;border-bottom:1px solid var(--border);">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-              <span style="font-size:13px;font-weight:700;color:var(--amber);">v2.0.0-alpha1</span>
-              <span style="font-size:10px;color:var(--text3);">2025-06-08</span>
+              <span style="font-size:13px;font-weight:700;color:var(--amber);">v2.0.0</span>
+              <span style="font-size:10px;color:var(--text3);">2026-12-20</span>
             </div>
             <div style="display:flex;flex-direction:column;gap:5px;">
               <div style="font-size:12px;color:var(--text2);">🚀 MakerMind reborn as AI Project Copilot</div>
+              <div style="font-size:12px;color:var(--text2);">✅ Tasks per project with progress bar</div>
+              <div style="font-size:12px;color:var(--text2);">💾 Backup &amp; restore (JSON export/import)</div>
               <div style="font-size:12px;color:var(--text2);">📋 AI Project Blueprint with structured sections</div>
-              <div style="font-size:12px;color:var(--text2);">🤖 4 AI engines: Pollinations · Groq · Gemini · Claude</div>
+              <div style="font-size:12px;color:var(--text2);">🤖 4 AI engines: Pollinations · OpenRouter · Gemini · Claude</div>
               <div style="font-size:12px;color:var(--text2);">🔄 Automatic migration from v1 ideas to v2 projects</div>
             </div>
           </div>
@@ -492,6 +512,15 @@
       <label class="form-label">Tags <span style="font-weight:400;text-transform:none;letter-spacing:0;">(comma separated)</span></label>
       <input class="form-input" id="f-tags" placeholder="e.g. esp32, mqtt, home-assistant" />
     </div>
+    <div class="tasks-section">
+      <div class="tasks-head"><span class="form-label" style="margin:0;">✅ Tasks</span><span class="tasks-count" id="tasks-count"></span></div>
+      <div class="progress-track"><div class="progress-fill" id="tasks-progress" style="width:0%"></div></div>
+      <div id="tasks-list"></div>
+      <div class="tasks-add">
+        <input class="form-input" id="new-task-input" placeholder="Add a task… (e.g. Order ESP32)" onkeydown="if(event.key==='Enter'){event.preventDefault();addTask();}" />
+        <button class="btn-add" type="button" onclick="addTask()">+ Add</button>
+      </div>
+    </div>
     <div class="blueprint-section">
       <div class="blueprint-header">
         <div>
@@ -576,7 +605,7 @@
 
 <script>
 // ── CONSTANTS ──────────────────────────────────────────────
-const APP_VERSION    = "2.0.0-alpha1";
+const APP_VERSION    = "2.0.0";
 const SK_PROJECTS    = "mm-projects-v2";   // new key
 const SK_IDEAS_LEGACY= "mm-ideas-v1";      // old key for migration
 const SK_CATEGORIES  = "mm-categories-v1";
@@ -607,10 +636,16 @@ const DEFAULT_STATUSES = [
 ];
 
 const VERSION_NOTES = {
+  "2.0.0": [
+    "Tasks per project with a progress bar",
+    "Backup & restore: export/import your data as a JSON file",
+    "AI engine fixes: OpenRouter free router, Gemini model fallback",
+    "Ready to install as a real Android app"
+  ],
   "2.0.0-alpha1": [
     "Reborn as AI Project Copilot for makers",
     "Structured Project Blueprint (Hardware · Software · Risks · Milestones)",
-    "4 AI engines: Pollinations · Groq · Gemini · Claude",
+    "4 AI engines: Pollinations · OpenRouter · Gemini · Claude",
     "Automatic migration from v1 ideas to v2 projects"
   ],
   "1.6.0": ["3-engine AI chooser","Pollinations AI (free, no key)","Google Gemini support"],
@@ -634,14 +669,14 @@ const FALLBACK_TICKER = [
   {type:"use",     text:"Built for Homelab · ESP32 · Smart Home · Electronics · 3D Printing"},
   {type:"ai",      text:"4 AI engines — Pollinations is free, no key needed"},
   {type:"tip",     text:"Use voice input to capture project ideas hands-free"},
-  {type:"version", text:"MakerMind v2.0.0-alpha1 — AI Project Copilot"},
+  {type:"version", text:"MakerMind v2.0.0 — AI Project Copilot, tasks and backup"},
   {type:"community",text:"Star us on GitHub — github.com/kamer79"},
 ];
 
 // ── STATE ──────────────────────────────────────────────────
 let projects=[], categories=[], statuses=[];
 let activeCategory="all", activeStatus="all";
-let editingId=null, blueprintOutput="";
+let editingId=null, blueprintOutput="", currentTasks=[];
 let recognition=null, listeningField=null;
 let aiEngine="", claudeApiKey="", geminiApiKey="", groqApiKey="";
 let newCatIcon=ICONS[0], newCatColor=COLORS[0];
@@ -703,6 +738,7 @@ function init(){
   initTicker();
   if("serviceWorker" in navigator){
     navigator.serviceWorker.register("sw.js").catch(()=>{});
+    if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{});}
     navigator.serviceWorker.addEventListener("message", e=>{
       if(e.data?.type==="NEW_VERSION" && e.data.version!==APP_VERSION)
         setTimeout(()=>showUpdateModal(e.data.version), 1500);
@@ -717,7 +753,7 @@ function updateBlueprintButton(){
   if(!btn) return;
   const labels={
     "pollinations": "Powered by Pollinations AI · free, no key needed",
-    "groq":         "Powered by Groq (Llama 3) · your key, your device",
+    "groq":         "Powered by OpenRouter (free models) · your key, your device",
     "gemini":       "Powered by Google Gemini · your key, your device",
     "claude":       "Powered by Claude API · your key, your device",
     "":             "Tap to choose your AI engine (free option available)",
@@ -775,6 +811,7 @@ function renderCards(){
         </div>
         <div class="card-title">${esc(p.title)}</div>
         ${notes?`<div class="card-notes">${esc(notes)}</div>`:""}
+        ${(p.tasks&&p.tasks.length)?(()=>{const s=taskStats(p.tasks);return `<div class="card-progress"><div class="progress-track"><div class="progress-fill" style="width:${s.pct}%"></div></div><div class="card-progress-label">✅ ${s.done}/${s.total} tasks · ${s.pct}%</div></div>`;})():""}
         ${hasBp?`<div class="card-blueprint-badge">📋 Blueprint ready</div>`:""}
         ${tags?`<div class="card-tags">${tags}</div>`:""}
       </div>
@@ -799,6 +836,7 @@ function openModal(){
   document.getElementById("shimmer").style.display="none";
   document.getElementById("delete-btn").style.display="none";
   document.getElementById("save-btn").textContent="Save Project";
+  currentTasks=[]; renderTasks();
   updateBlueprintButton();
   document.getElementById("overlay").classList.add("open");
   setTimeout(()=>document.getElementById("f-title").focus(),300);
@@ -820,16 +858,71 @@ function openEditModal(id){
   document.getElementById("shimmer").style.display="none";
   document.getElementById("delete-btn").style.display="block";
   document.getElementById("save-btn").textContent="Update";
+  currentTasks=JSON.parse(JSON.stringify(p.tasks||[])); renderTasks();
   updateBlueprintButton();
   document.getElementById("overlay").classList.add("open");
 }
 function closeModal(){document.getElementById("overlay").classList.remove("open");stopVoice();}
 function handleOverlayClick(e){if(e.target===document.getElementById("overlay"))closeModal();}
+// ── TASKS ──────────────────────────────────────────────────
+function taskStats(tasks){const t=(tasks||[]).length,d=(tasks||[]).filter(x=>x.done).length;return {total:t,done:d,pct:t?Math.round(d/t*100):0};}
+function renderTasks(){
+  const s=taskStats(currentTasks);
+  document.getElementById("tasks-count").textContent=s.total?`${s.done}/${s.total} done · ${s.pct}%`:"No tasks yet";
+  document.getElementById("tasks-progress").style.width=s.pct+"%";
+  document.getElementById("tasks-list").innerHTML=currentTasks.map(t=>`<div class="task-row">
+    <input type="checkbox" ${t.done?"checked":""} onchange="toggleTask('${t.id}')" />
+    <span class="task-text ${t.done?"done":""}">${esc(t.text)}</span>
+    <button class="task-del" type="button" onclick="deleteTask('${t.id}')" aria-label="Delete task">✕</button></div>`).join("");
+}
+function addTask(){
+  const el=document.getElementById("new-task-input"); const text=el.value.trim(); if(!text)return;
+  currentTasks.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),text,done:false});
+  el.value=""; renderTasks(); el.focus();
+}
+function toggleTask(id){const t=currentTasks.find(x=>x.id===id); if(t){t.done=!t.done; renderTasks();}}
+function deleteTask(id){currentTasks=currentTasks.filter(x=>x.id!==id); renderTasks();}
+
+// ── BACKUP / RESTORE ───────────────────────────────────────
+function exportData(){
+  const payload={app:"MakerMind",version:APP_VERSION,exportedAt:new Date().toISOString(),projects,categories,statuses};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="makermind-backup-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  showToast("Backup saved ✓ (API keys are never included)");
+}
+function importData(ev){
+  const file=ev.target.files&&ev.target.files[0]; ev.target.value=""; if(!file)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(!d||d.app!=="MakerMind"||!Array.isArray(d.projects)) throw new Error("This is not a MakerMind backup file.");
+      const replaceAll=confirm(`Backup has ${d.projects.length} project(s).\n\nOK = REPLACE everything on this device\nCancel = MERGE (add new projects, keep what you have)`);
+      if(replaceAll){
+        projects=d.projects;
+        if(Array.isArray(d.categories)&&d.categories.length) categories=d.categories;
+        if(Array.isArray(d.statuses)&&d.statuses.length) statuses=d.statuses;
+      } else {
+        const have=new Set(projects.map(p=>p.id));
+        projects=[...projects,...d.projects.filter(p=>!have.has(p.id))];
+        (d.categories||[]).forEach(c=>{if(!categories.some(x=>x.id===c.id))categories.push(c);});
+        (d.statuses||[]).forEach(s=>{if(!statuses.some(x=>x.id===s.id))statuses.push(s);});
+      }
+      persist(); renderSettings(); renderFilters(); renderCards(); populateSelects();
+      showToast("Backup restored ✓");
+    }catch(e){showToast("Import failed: "+e.message);}
+  };
+  r.readAsText(file);
+}
 function saveProject(){
   const title=document.getElementById("f-title").value.trim();
   if(!title){showToast("Please enter a project name");return;}
   const tags=document.getElementById("f-tags").value.split(",").map(t=>t.trim()).filter(Boolean);
-  const data={title,category:document.getElementById("f-category").value,status:document.getElementById("f-status").value,notes:document.getElementById("f-notes").value.trim(),tags,blueprint:blueprintOutput};
+  const data={title,category:document.getElementById("f-category").value,status:document.getElementById("f-status").value,notes:document.getElementById("f-notes").value.trim(),tags,blueprint:blueprintOutput,tasks:currentTasks};
   if(editingId){
     projects=projects.map(p=>p.id===editingId?{...p,...data,updatedAt:new Date().toISOString()}:p);
     showToast("Project updated ✓");
@@ -929,7 +1022,7 @@ async function runPollinations(prompt){
     try{
       const res=await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`);
       if(res.status===429){
-        lastErr=new Error("Pollinations is rate-limited (429). Try Groq — it's free and faster. Go to Settings → AI Engine.");
+        lastErr=new Error("Pollinations is rate-limited (429). Wait a minute, or switch to OpenRouter or Gemini (free keys) in Settings → AI Engine.");
         continue;
       }
       if(!res.ok) throw new Error("Pollinations error: "+res.status);
@@ -941,34 +1034,51 @@ async function runPollinations(prompt){
       throw e;
     }
   }
-  throw lastErr||new Error("Pollinations unavailable right now. Switch to Groq (free key at console.groq.com) in Settings → AI Engine.");
+  throw lastErr||new Error("Pollinations unavailable right now. Switch to OpenRouter (free key at openrouter.ai/keys) in Settings → AI Engine.");
 }
 async function runGemini(prompt){
-  const url=`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiApiKey}`;
-  const res=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
-  const data=await res.json();
-  if(data.error) throw new Error(data.error.message);
-  return data.candidates?.[0]?.content?.parts?.[0]?.text||"No response.";
+  // Model names change often, so try several in order and use the first that exists for this key.
+  const models=["gemini-2.5-flash","gemini-2.0-flash","gemini-flash-latest"];
+  let lastErr;
+  for(const m of models){
+    const url=`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${geminiApiKey}`;
+    const res=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+    const data=await res.json();
+    if(data.error){
+      lastErr=new Error(data.error.message);
+      if(res.status===404) continue;   // model retired, try the next one
+      throw lastErr;
+    }
+    return data.candidates?.[0]?.content?.parts?.[0]?.text||"No response.";
+  }
+  throw lastErr||new Error("No Gemini model available for this key.");
 }
 async function runGroq(prompt){
-  // Using OpenRouter - CORS compatible, free models available
-  const res=await fetch("https://openrouter.ai/api/v1/chat/completions",{
-    method:"POST",
-    headers:{
-      "Content-Type":"application/json",
-      "Authorization":"Bearer "+groqApiKey,
-      "HTTP-Referer":"https://kamer79.github.io/makermind",
-      "X-Title":"MakerMind"
-    },
-    body:JSON.stringify({
-      model:"meta-llama/llama-3.1-8b-instruct:free",
-      messages:[{role:"user",content:prompt}],
-      max_tokens:800
-    })
-  });
-  const data=await res.json();
-  if(data.error) throw new Error(data.error.message||JSON.stringify(data.error));
-  return data.choices?.[0]?.message?.content||"No response.";
+  // Engine id "groq" is kept internally so saved settings still work. It is OpenRouter.
+  // "openrouter/free" auto-picks a live free model, so it does not go stale like fixed model names.
+  const models=["openrouter/free","meta-llama/llama-3.3-70b-instruct:free"];
+  let lastErr;
+  for(const m of models){
+    const res=await fetch("https://openrouter.ai/api/v1/chat/completions",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "Authorization":"Bearer "+groqApiKey,
+        "HTTP-Referer":"https://kamer79.github.io/makermind",
+        "X-Title":"MakerMind"
+      },
+      body:JSON.stringify({model:m,messages:[{role:"user",content:prompt}],max_tokens:1000})
+    });
+    const data=await res.json();
+    if(data.error){
+      lastErr=new Error(data.error.message||JSON.stringify(data.error));
+      if(res.status===404||res.status===400) continue;
+      throw lastErr;
+    }
+    const out=data.choices?.[0]?.message?.content;
+    if(out) return out;
+  }
+  throw lastErr||new Error("OpenRouter returned no response.");
 }
 async function runClaude(prompt){
   const res=await fetch("https://api.anthropic.com/v1/messages",{
