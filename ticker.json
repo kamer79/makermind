@@ -2,7 +2,7 @@
   { "type": "tip",       "text": "Use voice input to capture ideas hands-free — tap 🎙 on any field" },
   { "type": "feature",   "text": "Try the AI engine chooser — free on-device AI now available" },
   { "type": "motto",     "text": "Build. Break. Learn." },
-  { "type": "version",   "text": "MakerMind v1.4.0 — Free AI engine & in-app update notifications" },
+  { "type": "version",   "text": "MakerMind v2.0.0 — AI Project Copilot, tasks and backup" },
   { "type": "tip",       "text": "Add tags to your ideas for faster filtering and searching" },
   { "type": "use",       "text": "Great for ESP32 projects, smart home automations & sourcing lists" },
   { "type": "ai",        "text": "Powered by free on-device AI or Claude API — your choice, your device" },

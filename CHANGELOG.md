@@ -123,3 +123,19 @@ Format: `[vX.Y.Z] — YYYY-MM-DD`
 - "Expand with AI" renamed to "Generate Blueprint"
 - App tagline updated to "AI Project Copilot for Makers & Builders"
 - Bottom nav: "Ideas" → "Projects"
+
+---
+
+## [v2.0.0] — 2026-12-20
+### Major — first stable release (alpha ends)
+### Added
+- Tasks per project with checkboxes and a progress bar (also shown on project cards)
+- Backup & restore: export all projects, categories and statuses to a JSON file, and import (replace or merge). API keys are never exported
+- Web App Manifest ready for packaging as an Android app (PWABuilder)
+
+### Changed
+- About page now shows the correct version and What's New
+- App asks the browser to protect its stored data from automatic cleanup
+- OpenRouter now uses the `openrouter/free` auto-router, with a fallback model
+- Gemini now tries several current models in order instead of one fixed name
+- Leftover "Groq" wording replaced with OpenRouter
