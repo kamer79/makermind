@@ -139,3 +139,17 @@ Format: `[vX.Y.Z] — YYYY-MM-DD`
 - OpenRouter now uses the `openrouter/free` auto-router, with a fallback model
 - Gemini now tries several current models in order instead of one fixed name
 - Leftover "Groq" wording replaced with OpenRouter
+
+---
+
+## [v2.1.0] — 2026-12-30
+### Added
+- One tap turns the milestones of a blueprint into tasks
+- Arabic voice input (Settings → Voice Input); Arabic text is shown right to left
+- Backup reminder on the home screen
+- The phone's Back button closes the open window, Settings or About instead of the app
+- "Save your changes?" question before closing a project with unsaved changes
+
+### Changed
+- Task changes in a saved project are saved at once
+- Grey text is easier to read

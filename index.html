@@ -21,7 +21,7 @@
     :root {
       --bg:#0a0a0f; --surface:#0f1117; --surface2:#13151e; --surface3:#1a1f2e;
       --border:#1a1f2e; --border2:#252b3d;
-      --text:#e2e8f0; --text2:#94a3b8; --text3:#4b5563;
+      --text:#e2e8f0; --text2:#94a3b8; --text3:#808ca0;
       --amber:#f59e0b; --blue:#3b82f6; --green:#10b981;
       --pink:#ec4899; --purple:#8b5cf6; --red:#ef4444;
     }
@@ -70,7 +70,7 @@
     .empty-state { grid-column:1/-1; text-align:center; padding:60px 0; }
     .empty-icon { font-size:36px; margin-bottom:12px; opacity:0.25; }
     .empty-title { font-family:'Syne',sans-serif; font-size:17px; color:var(--text3); }
-    .empty-sub { font-size:12px; color:#374151; margin-top:5px; }
+    .empty-sub { font-size:12px; color:var(--text3); margin-top:5px; }
 
     /* PROJECT CARD */
     .card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:15px 16px; cursor:pointer; transition:border-color 0.2s,transform 0.15s; position:relative; overflow:hidden; }
@@ -119,7 +119,7 @@
     .blueprint-title { font-size:13px; color:#f1f5f9; font-weight:600; }
     .blueprint-sub { font-size:11px; color:var(--text3); margin-top:2px; }
     .btn-blueprint { background:linear-gradient(135deg,var(--amber),#d97706); color:#0a0a0f; font-weight:700; border-radius:10px; padding:9px 15px; font-size:12px; border:none; cursor:pointer; font-family:inherit; white-space:nowrap; flex-shrink:0; }
-    .tasks-section { padding:0 20px 14px; }
+    .tasks-section { padding:0 0 14px; }
     .tasks-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
     .tasks-count { font-size:11px; color:var(--text2); }
     .progress-track { height:6px; background:var(--surface3); border-radius:4px; overflow:hidden; margin-bottom:10px; }
@@ -141,6 +141,13 @@
     .shimmer-wrap { display:flex; flex-direction:column; gap:7px; margin-top:10px; }
     .shimmer { background:linear-gradient(90deg,var(--border) 25%,var(--border2) 50%,var(--border) 75%); background-size:200%; animation:shimmer 1.5s infinite; border-radius:5px; height:11px; }
     @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+    .btn-milestones { width:100%; margin-top:10px; background:transparent; color:var(--amber); border:1px solid rgba(245,158,11,0.35); border-radius:10px; padding:11px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; }
+    .backup-card { display:none; align-items:center; gap:10px; background:rgba(245,158,11,0.07); border:1px solid rgba(245,158,11,0.3); border-radius:12px; padding:10px 12px; margin-bottom:12px; font-size:12px; color:var(--text2); line-height:1.5; }
+    .backup-card.show { display:flex; }
+    .backup-card span { flex:1; }
+    /* Arabic and English lines each start on their own side */
+    #f-title,#f-notes,#f-tags,#new-task-input,#search-input,.card-title,.card-notes,.task-text,.blueprint-output { unicode-bidi:plaintext; text-align:start; }
 
     /* MODAL FOOTER */
     .modal-footer { display:flex; gap:9px; margin-top:22px; align-items:center; }
@@ -295,7 +302,7 @@
     </div>
     <div class="search-wrap">
       <span class="search-icon">⌕</span>
-      <input class="search-input" id="search-input" placeholder="Search projects…" oninput="renderCards()" />
+      <input class="search-input" id="search-input" dir="auto" placeholder="Search projects…" oninput="renderCards()" />
     </div>
   </div>
   <div id="v-home-filters">
@@ -303,6 +310,11 @@
     <div class="filter-row" style="margin-top:7px;" id="status-filters"></div>
   </div>
   <div id="v-home-grid">
+    <div class="backup-card" id="backup-card">
+      <span id="backup-text"></span>
+      <button class="btn-rename-save" onclick="exportData()">Back up</button>
+      <button class="btn-rename-cancel" onclick="snoozeBackup()">Later</button>
+    </div>
     <div class="cards-grid" id="cards-grid"></div>
   </div>
 </div>
@@ -361,6 +373,15 @@
     </div>
 
     <div class="settings-section">
+      <div class="settings-section-title">Voice Input</div>
+      <div class="section-hint">The language you speak when you tap 🎙.</div>
+      <select class="form-input" id="voice-lang" onchange="setVoiceLang(this.value)">
+        <option value="en-US">English</option>
+        <option value="ar-EG">العربية (مصر)</option>
+      </select>
+    </div>
+
+    <div class="settings-section">
       <div class="settings-section-title">Categories</div>
       <div class="section-hint">Tap ✎ to rename inline. Reorder with ↑↓.</div>
       <div id="cat-list"></div>
@@ -405,7 +426,7 @@
       <div class="about-app-tag">AI Project Copilot for Makers &amp; Builders</div>
       <div class="about-motto">Build. Break. Learn.</div>
       <div class="about-version-wrap">
-        <span class="about-version">v2.0.3 · PWA</span>
+        <span class="about-version">v2.1.0 · PWA</span>
         <button onclick="checkForUpdate()" style="background:transparent;color:var(--amber);border:1px solid rgba(245,158,11,0.3);border-radius:20px;padding:5px 14px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;">↻ Check for Update</button>
       </div>
     </div>
@@ -413,6 +434,20 @@
       <div class="about-section">
         <div class="about-section-title">What's New</div>
         <div class="about-card">
+          <div style="padding:14px 16px;border-bottom:1px solid var(--border);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span style="font-size:13px;font-weight:700;color:var(--amber);">v2.1.0</span>
+              <span style="font-size:10px;color:var(--text3);">2026-12-30</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:5px;">
+              <div style="font-size:12px;color:var(--text2);">🏁 Turn blueprint milestones into tasks with one tap</div>
+              <div style="font-size:12px;color:var(--text2);">✅ Tasks save at once, and you are asked before losing changes</div>
+              <div style="font-size:12px;color:var(--text2);">◀ The Back button closes the open window, not the app</div>
+              <div style="font-size:12px;color:var(--text2);">🎙 Voice input in Arabic or English</div>
+              <div style="font-size:12px;color:var(--text2);">💾 Backup reminder</div>
+              <div style="font-size:12px;color:var(--text2);">👁 Easier-to-read text</div>
+            </div>
+          </div>
           <div style="padding:14px 16px;border-bottom:1px solid var(--border);">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
               <span style="font-size:13px;font-weight:700;color:var(--amber);">v2.0.0</span>
@@ -505,12 +540,12 @@
     <div class="modal-handle"></div>
     <div class="modal-header">
       <div class="modal-title" id="modal-title">New Project</div>
-      <button class="close-btn" onclick="closeModal()">✕</button>
+      <button class="close-btn" onclick="requestClose()" aria-label="Close">✕</button>
     </div>
     <div class="form-group">
       <label class="form-label">Project Name *</label>
       <div class="voice-wrap">
-        <input class="form-input voice-input-field" id="f-title" placeholder="What are you building?" />
+        <input class="form-input voice-input-field" id="f-title" dir="auto" placeholder="What are you building?" />
         <button class="voice-btn" id="voice-title-btn" onclick="toggleVoice('title')">🎙</button>
       </div>
     </div>
@@ -521,20 +556,20 @@
     <div class="form-group">
       <label class="form-label">Description</label>
       <div class="notes-voice-wrap">
-        <textarea class="form-input notes-padded" id="f-notes" placeholder="What problem does this solve? Any constraints…"></textarea>
+        <textarea class="form-input notes-padded" id="f-notes" dir="auto" placeholder="What problem does this solve? Any constraints…"></textarea>
         <button class="notes-voice-btn" id="voice-notes-btn" onclick="toggleVoice('notes')">🎙</button>
       </div>
     </div>
     <div class="form-group">
       <label class="form-label">Tags <span style="font-weight:400;text-transform:none;letter-spacing:0;">(comma separated)</span></label>
-      <input class="form-input" id="f-tags" placeholder="e.g. esp32, mqtt, home-assistant" />
+      <input class="form-input" id="f-tags" dir="auto" placeholder="e.g. esp32, mqtt, home-assistant" />
     </div>
     <div class="tasks-section">
       <div class="tasks-head"><span class="form-label" style="margin:0;">✅ Tasks</span><span class="tasks-count" id="tasks-count"></span></div>
       <div class="progress-track"><div class="progress-fill" id="tasks-progress" style="width:0%"></div></div>
       <div id="tasks-list"></div>
       <div class="tasks-add">
-        <input class="form-input" id="new-task-input" placeholder="Add a task… (e.g. Order ESP32)" onkeydown="if(event.key==='Enter'){event.preventDefault();addTask();}" />
+        <input class="form-input" id="new-task-input" dir="auto" placeholder="Add a task… (e.g. Order ESP32)" onkeydown="if(event.key==='Enter'){event.preventDefault();addTask();}" />
         <button class="btn-add" type="button" onclick="addTask()">+ Add</button>
       </div>
     </div>
@@ -555,10 +590,11 @@
       </div>
       <div class="bp-error" id="bp-error" style="display:none;"></div>
       <div class="blueprint-output" id="blueprint-output" style="display:none;"></div>
+      <button class="btn-milestones" id="milestones-btn" type="button" onclick="addMilestones()" style="display:none;">🏁 Add milestones to my tasks</button>
     </div>
     <div class="modal-footer">
       <button class="btn-delete" id="delete-btn" onclick="deleteCurrentProject()" style="display:none;">Delete</button>
-      <button class="btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn-ghost" onclick="requestClose()">Cancel</button>
       <button class="btn-primary" id="save-btn" onclick="saveProject()">Save Project</button>
     </div>
   </div>
@@ -604,6 +640,18 @@
   </div>
 </div>
 
+<!-- UNSAVED CHANGES -->
+<div class="overlay" id="unsaved-overlay" onclick="if(event.target===this)closeUnsaved()">
+  <div class="chooser-modal">
+    <div class="modal-handle"></div>
+    <div class="chooser-title">Save your changes?</div>
+    <div class="chooser-sub">You changed this project and did not save it yet.</div>
+    <button class="btn-primary" onclick="closeUnsaved();saveProject()" style="width:100%;margin-bottom:10px;">Save</button>
+    <button class="btn-delete" onclick="closeUnsaved();closeModal()" style="width:100%;margin-bottom:10px;">Close without saving</button>
+    <button class="btn-ghost" onclick="closeUnsaved()" style="width:100%;">Keep editing</button>
+  </div>
+</div>
+
 <!-- IMPORT MODAL -->
 <div class="overlay" id="import-overlay" onclick="if(event.target===this)closeImport()">
   <div class="chooser-modal">
@@ -635,7 +683,7 @@
 
 <script>
 // ── CONSTANTS ──────────────────────────────────────────────
-const APP_VERSION    = "2.0.3";
+const APP_VERSION    = "2.1.0";
 const SK_PROJECTS    = "mm-projects-v2";   // new key
 const SK_IDEAS_LEGACY= "mm-ideas-v1";      // old key for migration
 const SK_CATEGORIES  = "mm-categories-v1";
@@ -646,6 +694,9 @@ const SK_GEMINI_KEY  = "mm-gemini-key";
 const SK_GROQ_KEY    = "mm-groq-key";
 const SK_MIGRATED    = "mm-migrated-v2";
 const SK_TICKER      = "mm-ticker-v1";
+const SK_VOICE_LANG  = "mm-voice-lang";
+const SK_LAST_BACKUP = "mm-last-backup";
+const SK_BACKUP_SNOOZE="mm-backup-snooze";
 
 const ICONS  = ["◈","⚙","⌂","◎","✦","⬡","⬢","△","▽","◻","◉","⊕","⊗","⊞","✿","❋","⌘","⏣","⌬","⬟","♾","⚡","🔧","💡","📦","🧪","🖥","📡","🔬","🌱","🛠","📐"];
 const COLORS = ["#f59e0b","#3b82f6","#10b981","#ec4899","#8b5cf6","#ef4444","#06b6d4","#f97316","#84cc16","#e879f9","#fb7185","#34d399","#60a5fa","#a78bfa","#fbbf24","#94a3b8"];
@@ -666,6 +717,12 @@ const DEFAULT_STATUSES = [
 ];
 
 const VERSION_NOTES = {
+  "2.1.0": [
+    "The phone's Back button closes the open window, not the app",
+    "Tasks save at once, and you are asked before losing changes",
+    "Turn blueprint milestones into tasks with one tap",
+    "Arabic voice input, a backup reminder and easier-to-read text"
+  ],
   "2.0.3": [
     "The right Lab Next Door logo, also beside the app name",
     "Links to the Lab Next Door website and YouTube",
@@ -715,7 +772,7 @@ const FALLBACK_TICKER = [
   {type:"use",     text:"Built for Homelab · ESP32 · Smart Home · Electronics · 3D Printing"},
   {type:"ai",      text:"4 AI engines — Pollinations is free, no key needed"},
   {type:"tip",     text:"Use voice input to capture project ideas hands-free"},
-  {type:"version", text:"MakerMind v2.0.3 — AI Project Copilot, tasks and backup"},
+  {type:"version", text:"MakerMind v2.1.0 — blueprint to tasks, Arabic voice, backup reminder"},
   {type:"community",text:"Star us on GitHub — github.com/kamer79"},
 ];
 
@@ -727,6 +784,8 @@ let modalCtx=null;          // the project window that is open now: {id} (id is 
 let modalParked=false;      // window hidden while the user adds an API key in Settings
 let recognition=null, voiceField=null, voiceBase="", voiceStopping=false, voiceNext=null;
 let pendingImport=null;
+let formAtOpen="";
+let backDepth=0, backMoving=false;
 let toastTimer=null, appStarted=false;
 let aiEngine="", claudeApiKey="", geminiApiKey="", groqApiKey="";
 let newCatIcon=ICONS[0], newCatColor=COLORS[0];
@@ -814,6 +873,32 @@ function migrateV1(){
   localStorage.setItem(SK_MIGRATED,"1");
 }
 
+// ── BACK BUTTON ────────────────────────────────────────────
+// Every open window (and Settings/About) adds one step to the browser history, so the phone's Back button closes it.
+const isOpen = id => document.getElementById(id).classList.contains("open");
+function openDepth(){
+  return (document.getElementById("v-home").classList.contains("active")?0:1)
+    + ["overlay","chooser-overlay","import-overlay","unsaved-overlay"].filter(isOpen).length;
+}
+function syncBack(){
+  if(backMoving) return;                      // a step back is still running; this is called again when it ends
+  const want=openDepth();
+  while(backDepth<want) history.pushState({mmDepth:++backDepth},"");
+  if(backDepth>want){ backMoving=true; history.go(want-backDepth); }
+}
+window.addEventListener("popstate",e=>{
+  backDepth=e.state?.mmDepth||0;
+  if(!backMoving&&openDepth()>backDepth){     // the user pressed Back: close what is on top
+    if(isOpen("unsaved-overlay")) closeUnsaved();
+    else if(isOpen("import-overlay")) closeImport();
+    else if(isOpen("chooser-overlay")) closeChooser();
+    else if(isOpen("overlay")) requestClose();
+    else switchView("home");
+  }
+  backMoving=false;
+  syncBack();
+});
+
 // ── VIEW SWITCH ────────────────────────────────────────────
 function switchView(v){
   document.querySelectorAll(".view").forEach(el=>el.classList.remove("active"));
@@ -823,12 +908,14 @@ function switchView(v){
   document.getElementById("fab").style.display = v==="home"?"block":"none";
   if(v==="settings") renderSettings();
   if(v==="home"&&modalParked){ modalParked=false; updateBlueprintButton(); document.getElementById("overlay").classList.add("open"); }
+  syncBack();
 }
 
 // ── INIT ───────────────────────────────────────────────────
 function init(){
   load();
   renderFilters(); renderCards(); populateSelects(); initVoice();
+  backDepth=history.state?.mmDepth||0; syncBack();
   updateBlueprintButton();
   initTicker();
   if("serviceWorker" in navigator){
@@ -882,6 +969,7 @@ function setStat(id){activeStatus=id;renderFilters();renderCards();}
 
 // ── CARDS ──────────────────────────────────────────────────
 function renderCards(){
+  renderBackupCard();
   const q=(document.getElementById("search-input")?.value||"").trim().toLowerCase();
   const filtered=projects.filter(p=>{
     if(activeCategory!=="all"&&p.category!==activeCategory)return false;
@@ -907,8 +995,8 @@ function renderCards(){
           <span class="cat-label" style="color:${cat.color}">${esc(cat.icon)} ${esc(cat.label)}</span>
           <span class="status-pill" style="background:${stat.color}22;color:${stat.color}">${esc(stat.label)}</span>
         </div>
-        <div class="card-title">${esc(p.title)}</div>
-        ${notes?`<div class="card-notes">${esc(notes)}</div>`:""}
+        <div class="card-title" dir="auto">${esc(p.title)}</div>
+        ${notes?`<div class="card-notes" dir="auto">${esc(notes)}</div>`:""}
         ${(p.tasks&&p.tasks.length)?(()=>{const s=taskStats(p.tasks);return `<div class="card-progress"><div class="progress-track"><div class="progress-fill" style="width:${s.pct}%"></div></div><div class="card-progress-label">✅ ${s.done}/${s.total} tasks · ${s.pct}%</div></div>`;})():""}
         ${hasBp?`<div class="card-blueprint-badge">📋 Blueprint ready</div>`:""}
         ${tags?`<div class="card-tags">${tags}</div>`:""}
@@ -944,8 +1032,8 @@ function openModal(){
   document.getElementById("delete-btn").style.display="none";
   document.getElementById("save-btn").textContent="Save Project";
   currentTasks=[]; renderTasks();
-  updateBlueprintButton();
-  document.getElementById("overlay").classList.add("open");
+  updateBlueprintButton(); showMilestones(); formAtOpen=formState();
+  document.getElementById("overlay").classList.add("open"); syncBack();
   setTimeout(()=>document.getElementById("f-title").focus(),300);
 }
 function openEditModal(id){
@@ -965,29 +1053,64 @@ function openEditModal(id){
   document.getElementById("delete-btn").style.display="block";
   document.getElementById("save-btn").textContent="Update";
   currentTasks=JSON.parse(JSON.stringify(p.tasks||[])); renderTasks();
-  updateBlueprintButton();
-  document.getElementById("overlay").classList.add("open");
+  updateBlueprintButton(); showMilestones(); formAtOpen=formState();
+  document.getElementById("overlay").classList.add("open"); syncBack();
 }
-function closeModal(){document.getElementById("overlay").classList.remove("open");cancelVoice();modalCtx=null;modalParked=false;}
-function handleOverlayClick(e){if(e.target===document.getElementById("overlay"))closeModal();}
+function closeModal(){document.getElementById("overlay").classList.remove("open");cancelVoice();modalCtx=null;modalParked=false;syncBack();}
+function formState(){
+  // Tasks of a saved project are already saved, so they only count for a new one.
+  return JSON.stringify([...["f-title","f-category","f-status","f-notes","f-tags","new-task-input"].map(id=>document.getElementById(id).value),blueprintOutput,editingId?0:currentTasks]);
+}
+function requestClose(){
+  if(formState()===formAtOpen){ closeModal(); return; }
+  cancelVoice();
+  document.getElementById("unsaved-overlay").classList.add("open"); syncBack();
+}
+function closeUnsaved(){document.getElementById("unsaved-overlay").classList.remove("open");syncBack();}
+function handleOverlayClick(e){if(e.target===document.getElementById("overlay"))requestClose();}
 // ── TASKS ──────────────────────────────────────────────────
 function taskStats(tasks){const t=(tasks||[]).length,d=(tasks||[]).filter(x=>x.done).length;return {total:t,done:d,pct:t?Math.round(d/t*100):0};}
 function renderTasks(){
   const s=taskStats(currentTasks);
   document.getElementById("tasks-count").textContent=s.total?`${s.done}/${s.total} done · ${s.pct}%`:"No tasks yet";
   document.getElementById("tasks-progress").style.width=s.pct+"%";
+  showMilestones();
   document.getElementById("tasks-list").innerHTML=currentTasks.map(t=>`<div class="task-row">
     <input type="checkbox" ${t.done?"checked":""} onchange="toggleTask('${t.id}')" />
-    <span class="task-text ${t.done?"done":""}">${esc(t.text)}</span>
+    <span class="task-text ${t.done?"done":""}" dir="auto">${esc(t.text)}</span>
     <button class="task-del" type="button" onclick="deleteTask('${t.id}')" aria-label="Delete task">✕</button></div>`).join("");
+}
+// Task changes of a saved project are saved at once. A new project saves its tasks with "Save Project".
+function saveTasks(){
+  renderTasks();
+  const p=projects.find(x=>x.id===editingId); if(!p) return;
+  p.tasks=JSON.parse(JSON.stringify(currentTasks)); p.updatedAt=new Date().toISOString();
+  persist(); renderCards();
 }
 function addTask(){
   const el=document.getElementById("new-task-input"); const text=el.value.trim(); if(!text)return;
   currentTasks.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),text,done:false});
-  el.value=""; renderTasks(); el.focus();
+  el.value=""; saveTasks(); el.focus();
 }
-function toggleTask(id){const t=currentTasks.find(x=>x.id===id); if(t){t.done=!t.done; renderTasks();}}
-function deleteTask(id){currentTasks=currentTasks.filter(x=>x.id!==id); renderTasks();}
+function toggleTask(id){const t=currentTasks.find(x=>x.id===id); if(t){t.done=!t.done; saveTasks();}}
+function deleteTask(id){currentTasks=currentTasks.filter(x=>x.id!==id); saveTasks();}
+
+// ── BACKUP REMINDER ────────────────────────────────────────
+const DAY=86400000;
+function backupDue(){
+  if(!projects.length||Date.now()<(+localStorage.getItem(SK_BACKUP_SNOOZE)||0)) return "";
+  const last=+localStorage.getItem(SK_LAST_BACKUP)||0, time=v=>Date.parse(v)||0;
+  if(!last) return projects.some(p=>Date.now()-time(p.createdAt)>3*DAY)?"Your projects live only on this phone. Save a backup file?":"";
+  const changed=projects.some(p=>Math.max(time(p.createdAt),time(p.updatedAt))>last);
+  return changed&&Date.now()-last>30*DAY?`Your last backup was ${Math.floor((Date.now()-last)/DAY)} days ago. Save a new one?`:"";
+}
+function renderBackupCard(){
+  const text=backupDue();
+  document.getElementById("backup-text").textContent=text;
+  document.getElementById("backup-card").classList.toggle("show",!!text);
+}
+function markBackup(){localStorage.setItem(SK_LAST_BACKUP,Date.now());renderBackupCard();}
+function snoozeBackup(){localStorage.setItem(SK_BACKUP_SNOOZE,Date.now()+7*DAY);renderBackupCard();showToast("OK, I will remind you in a week");}
 
 // ── BACKUP / RESTORE ───────────────────────────────────────
 function exportData(){
@@ -998,6 +1121,7 @@ function exportData(){
   a.download="makermind-backup-"+new Date().toISOString().slice(0,10)+".json";
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  markBackup();
   showToast("Backup saved ✓ (API keys are never included)");
 }
 function importData(ev){
@@ -1011,12 +1135,12 @@ function importData(ev){
       const skipped=d.projects.length-b.projects.length;
       pendingImport={b,skipped};
       document.getElementById("import-info").textContent=`This backup has ${b.projects.length} project(s)${skipped?` (${skipped} damaged, will be skipped)`:""}. You have ${projects.length} on this device. "Add" keeps yours and adds the ones you don't have. "Replace" deletes yours first.`;
-      document.getElementById("import-overlay").classList.add("open");
+      document.getElementById("import-overlay").classList.add("open"); syncBack();
     }catch(e){showToast(e instanceof SyntaxError?"Import failed: this file is damaged or not a backup":"Import failed: "+e.message);}
   };
   r.readAsText(file);
 }
-function closeImport(){pendingImport=null;document.getElementById("import-overlay").classList.remove("open");}
+function closeImport(){pendingImport=null;document.getElementById("import-overlay").classList.remove("open");syncBack();}
 function applyImport(replaceAll){
   if(!pendingImport)return;
   const {b,skipped}=pendingImport, before=[projects,categories,statuses];
@@ -1032,6 +1156,7 @@ function applyImport(replaceAll){
     statuses  =[...statuses,  ...missing(statuses,b.statuses)];
   }
   if(!persist()){ [projects,categories,statuses]=before; persist(); showToast("Import failed: storage on this device is full"); return; }
+  if(replaceAll) markBackup();   // everything here is already in that file
   renderSettings(); refreshHome();
   showToast(skipped?`Backup restored, ${skipped} damaged project(s) skipped`:"Backup restored ✓");
 }
@@ -1064,6 +1189,26 @@ function formatBlueprint(text){
   return esc(text)   // AI answers are not trusted: make the text safe first, then add our own headings
     .replace(/^## (.+)$/gm, '<h2>$1</h2>')
     .replace(/\n/g, '<br>');
+}
+
+// ── MILESTONES → TASKS ─────────────────────────────────────
+function findMilestones(text){
+  const lines=text.split("\n"), from=lines.findIndex(l=>/^#+ .*(MILESTONE|🏁)/i.test(l));
+  if(from<0) return [];
+  let to=lines.findIndex((l,i)=>i>from&&/^#+ /.test(l)); if(to<0) to=lines.length;
+  // Only the main points, not the smaller ones indented under them.
+  const points=lines.slice(from+1,to).filter(l=>/^ ?([-*•] |\d+[.)] |\**Phase )/i.test(l));
+  return points.map(l=>l.trim().replace(/^([-*•]|\d+[.)])\s+/,"").replace(/\*\*|__|`/g,"").trim().slice(0,200)).filter(Boolean).slice(0,20);
+}
+function newMilestones(){
+  const have=new Set(currentTasks.map(t=>t.text));
+  return [...new Set(findMilestones(blueprintOutput))].filter(m=>!have.has(m));
+}
+function showMilestones(){document.getElementById("milestones-btn").style.display=newMilestones().length?"block":"none";}
+function addMilestones(){
+  const add=newMilestones(); if(!add.length) return;
+  currentTasks.push(...add.map(text=>({id:newId(),text,done:false})));
+  saveTasks(); showToast(`${add.length} task${add.length>1?"s":""} added ✓`);
 }
 
 // ── GENERATE BLUEPRINT ─────────────────────────────────────
@@ -1152,6 +1297,7 @@ Be practical and specific to makers/homelab/IoT context. Keep each section conci
   const bpEl=document.getElementById("blueprint-output");
   bpEl.innerHTML=formatBlueprint(blueprintOutput);
   bpEl.style.display=blueprintOutput?"block":"none";
+  showMilestones();
   document.getElementById("blueprint-btn").disabled=false;
   document.getElementById("blueprint-btn").textContent=error?"Try again →":"Regenerate →";
 }
@@ -1257,9 +1403,9 @@ function openChooser(){
     const el=document.getElementById("chooser-"+e);
     if(el) el.classList.remove("selected");
   });
-  document.getElementById("chooser-overlay").classList.add("open");
+  document.getElementById("chooser-overlay").classList.add("open"); syncBack();
 }
-function closeChooser(){chooserPending=null;document.getElementById("chooser-overlay").classList.remove("open");}
+function closeChooser(){chooserPending=null;document.getElementById("chooser-overlay").classList.remove("open");syncBack();}
 function chooserSelect(engine){
   chooserPending=engine;
   ["pollinations","groq","gemini","claude"].forEach(e=>{
@@ -1271,7 +1417,7 @@ function confirmChooser(){
   if(!chooserPending){showToast("Please select an engine first");return;}
   aiEngine=chooserPending;
   localStorage.setItem(SK_AI_ENGINE,aiEngine);
-  document.getElementById("chooser-overlay").classList.remove("open");
+  closeChooser();
   updateBlueprintButton();
   const needsKey=(aiEngine==="gemini"&&!geminiApiKey)||(aiEngine==="claude"&&!claudeApiKey)||(aiEngine==="groq"&&!groqApiKey);
   if(needsKey) goAddKey();
@@ -1282,7 +1428,7 @@ function confirmChooser(){
 function initVoice(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){document.querySelectorAll(".voice-btn,.notes-voice-btn").forEach(b=>{b.style.opacity="0.3";b.style.cursor="not-allowed";b.onclick=()=>showToast("Use Chrome on Android for voice");});return;}
-  recognition=new SR(); recognition.continuous=false; recognition.interimResults=true; recognition.lang="en-US";
+  recognition=new SR(); recognition.continuous=false; recognition.interimResults=true; 
   recognition.onresult=e=>{
     if(!voiceField) return;
     const t=Array.from(e.results).map(r=>r[0].transcript).join("").trim();
@@ -1295,12 +1441,14 @@ function initVoice(){
   };
   recognition.onerror=e=>{if(e.error!=="aborted")showToast(e.error==="no-speech"?"Nothing heard, try again":"Voice: "+e.error);};
 }
+function voiceLang(){return localStorage.getItem(SK_VOICE_LANG)==="ar-EG"?"ar-EG":"en-US";}
+function setVoiceLang(v){localStorage.setItem(SK_VOICE_LANG,v);showToast(v==="ar-EG"?"Voice input: Arabic ✓":"Voice input: English ✓");}
 function showListening(field){
   [["title","voice-title-btn"],["notes","voice-notes-btn"]].forEach(([f,id])=>{const b=document.getElementById(id);b.classList.toggle("listening",f===field);b.textContent=f===field?"⏹":"🎙";});
 }
 function startVoice(field){
   voiceBase=document.getElementById(field==="title"?"f-title":"f-notes").value.trim();   // new words are added after this
-  try{recognition.start();voiceField=field;showListening(field);showToast("Listening… speak now");}
+  try{recognition.lang=voiceLang();recognition.start();voiceField=field;showListening(field);showToast(voiceLang()==="ar-EG"?"Listening in Arabic… speak now":"Listening… speak now");}
   catch{voiceField=null;showListening(null);showToast("Voice is busy, try again");}
 }
 // The last words arrive a moment after stopping, so voiceField is kept until the phone says it has ended.
@@ -1317,7 +1465,7 @@ function cancelVoice(){
 }
 
 // ── SETTINGS ───────────────────────────────────────────────
-function renderSettings(){renderEngineUI();renderCatList();renderStatusList();renderIconPicker();renderColorPicker();}
+function renderSettings(){document.getElementById("voice-lang").value=voiceLang();renderEngineUI();renderCatList();renderStatusList();renderIconPicker();renderColorPicker();}
 function renderEngineUI(){
   ["pollinations","groq","gemini","claude"].forEach(e=>{
     const row=document.getElementById("engine-row-"+e);
