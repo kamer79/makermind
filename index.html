@@ -149,6 +149,13 @@
     /* Arabic and English lines each start on their own side */
     #f-title,#f-notes,#f-tags,#new-task-input,#search-input,.card-title,.card-notes,.task-text,.blueprint-output { unicode-bidi:plaintext; text-align:start; }
 
+    .research-item { background:var(--surface2); border:1px solid var(--border2); border-radius:11px; margin-top:10px; }
+    .research-item summary { padding:12px 14px; font-size:13px; color:var(--text); cursor:pointer; line-height:1.4; }
+    .research-item summary small { display:block; font-size:11px; color:var(--text3); margin-top:2px; }
+    .research-item .blueprint-output { margin:0 10px 10px; max-height:none; }
+    .research-item .btn-delete { margin:0 10px 12px; padding:8px 12px; }
+    .blueprint-output a { color:#93c5fd; word-break:break-all; }
+
     /* MODAL FOOTER */
     .modal-footer { display:flex; gap:9px; margin-top:22px; align-items:center; }
     .btn-primary { background:var(--amber); color:#0a0a0f; font-weight:700; border-radius:10px; padding:11px 20px; font-size:13px; border:none; cursor:pointer; font-family:inherit; }
@@ -426,7 +433,7 @@
       <div class="about-app-tag">AI Project Copilot for Makers &amp; Builders</div>
       <div class="about-motto">Build. Break. Learn.</div>
       <div class="about-version-wrap">
-        <span class="about-version">v2.2.0 · PWA</span>
+        <span class="about-version">v2.3.0 · PWA</span>
         <button onclick="checkForUpdate()" style="background:transparent;color:var(--amber);border:1px solid rgba(245,158,11,0.3);border-radius:20px;padding:5px 14px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;">↻ Check for Update</button>
       </div>
     </div>
@@ -434,6 +441,13 @@
       <div class="about-section">
         <div class="about-section-title">What's New</div>
         <div class="about-card">
+          <div style="padding:14px 16px;border-bottom:1px solid var(--border);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span style="font-size:13px;font-weight:700;color:var(--amber);">v2.3.0</span>
+              <span style="font-size:10px;color:var(--text3);">2026-12-30</span>
+            </div>
+            <div style="font-size:12px;color:var(--text2);">🔎 Investigate inside MakerMind, ask your own question, and keep the answers in the project</div>
+          </div>
           <div style="padding:14px 16px;border-bottom:1px solid var(--border);">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
               <span style="font-size:13px;font-weight:700;color:var(--amber);">v2.2.0</span>
@@ -598,7 +612,16 @@
       <div class="bp-error" id="bp-error" style="display:none;"></div>
       <div class="blueprint-output" id="blueprint-output" style="display:none;"></div>
       <button class="btn-milestones" id="milestones-btn" type="button" onclick="addMilestones()" style="display:none;">🏁 Add milestones to my tasks</button>
-      <button class="btn-milestones" type="button" onclick="openShare()" style="color:#93c5fd;border-color:rgba(59,130,246,0.4);">🔎 Investigate with another AI app</button>
+    </div>
+    <div class="blueprint-section" style="margin-top:18px;">
+      <div class="blueprint-header" style="margin-bottom:0;">
+        <div>
+          <div class="blueprint-title">🔎 Research</div>
+          <div class="blueprint-sub" id="research-sub"></div>
+        </div>
+        <button class="btn-blueprint" type="button" onclick="openShare()">Investigate →</button>
+      </div>
+      <div id="research-list"></div>
     </div>
     <div class="modal-footer">
       <button class="btn-delete" id="delete-btn" onclick="deleteCurrentProject()" style="display:none;">Delete</button>
@@ -653,14 +676,17 @@
   <div class="chooser-modal">
     <div class="modal-handle"></div>
     <div style="display:flex;justify-content:space-between;align-items:flex-start;"><div class="chooser-title">Investigate with AI</div><button class="close-btn" onclick="closeShare()" aria-label="Close">✕</button></div>
-    <div class="chooser-sub">1. Choose what you want to know. 2. Tap Share and pick your AI app, such as Claude, ChatGPT or Gemini.</div>
+    <div class="chooser-sub">Choose a question. <b>Ask here</b> saves the answer in this project. <b>Share</b> sends it to another app, such as Claude, ChatGPT or Gemini.</div>
     <div id="share-asks" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;"></div>
+    <input class="form-input" id="share-own" dir="auto" placeholder="Type your question…" oninput="document.getElementById('share-text').value=shareText()" style="display:none;margin-bottom:12px;" />
     <label class="form-label" for="share-text">This text will be sent. You can change it.</label>
-    <textarea class="form-input" id="share-text" dir="auto" style="min-height:190px;font-size:12px;unicode-bidi:plaintext;"></textarea>
-    <div class="api-key-notice" style="margin:10px 0 14px;">The app you pick, and the company behind it, will see this text. Remove anything private first. Your API keys are never included.</div>
+    <textarea class="form-input" id="share-text" dir="auto" style="min-height:150px;font-size:12px;unicode-bidi:plaintext;"></textarea>
+    <div class="api-key-notice" style="margin:10px 0 14px;">The AI company you use will see this text. Remove anything private first. Your API keys are never part of it.<br>AI answers can be wrong: check prices, part numbers and anything with mains electricity yourself.</div>
+    <div class="bp-error" id="share-error" style="display:none;margin:0 0 12px;"></div>
     <div style="display:flex;gap:9px;">
       <button class="btn-ghost" onclick="copyShare()">Copy</button>
-      <button class="btn-primary" id="share-btn" onclick="sendShare()" style="flex:1;">Share →</button>
+      <button class="btn-ghost" id="share-btn" onclick="sendShare()">Share</button>
+      <button class="btn-primary" id="ask-btn" onclick="askHere()" style="flex:1;">Ask here →</button>
     </div>
   </div>
 </div>
@@ -708,7 +734,7 @@
 
 <script>
 // ── CONSTANTS ──────────────────────────────────────────────
-const APP_VERSION    = "2.2.0";
+const APP_VERSION    = "2.3.0";
 const SK_PROJECTS    = "mm-projects-v2";   // new key
 const SK_IDEAS_LEGACY= "mm-ideas-v1";      // old key for migration
 const SK_CATEGORIES  = "mm-categories-v1";
@@ -742,6 +768,11 @@ const DEFAULT_STATUSES = [
 ];
 
 const VERSION_NOTES = {
+  "2.3.0": [
+    "Investigate an idea inside MakerMind; the answers are saved in the project",
+    "Ask your own question",
+    "The free AI engine accepts longer questions and waits when it is busy"
+  ],
   "2.2.0": ["Investigate with AI: send an idea to Claude, ChatGPT, Gemini or any other app from your phone's Share menu"],
   "2.1.0": [
     "The phone's Back button closes the open window, not the app",
@@ -798,14 +829,14 @@ const FALLBACK_TICKER = [
   {type:"use",     text:"Built for Homelab · ESP32 · Smart Home · Electronics · 3D Printing"},
   {type:"ai",      text:"4 AI engines — Pollinations is free, no key needed"},
   {type:"tip",     text:"Use voice input to capture project ideas hands-free"},
-  {type:"version", text:"MakerMind v2.2.0 — send an idea to your favourite AI app"},
+  {type:"version", text:"MakerMind v2.3.0 — investigate an idea and keep the answers"},
   {type:"community",text:"Star us on GitHub — github.com/kamer79"},
 ];
 
 // ── STATE ──────────────────────────────────────────────────
 let projects=[], categories=[], statuses=[];
 let activeCategory="all", activeStatus="all";
-let editingId=null, blueprintOutput="", currentTasks=[];
+let editingId=null, blueprintOutput="", currentTasks=[], currentResearch=[];
 let modalCtx=null;          // the project window that is open now: {id} (id is null for a new project)
 let modalParked=false;      // window hidden while the user adds an API key in Settings
 let recognition=null, voiceField=null, voiceBase="", voiceStopping=false, voiceNext=null;
@@ -815,7 +846,7 @@ let backDepth=0, backMoving=false;
 let toastTimer=null, appStarted=false;
 let aiEngine="", claudeApiKey="", geminiApiKey="", groqApiKey="";
 let newCatIcon=ICONS[0], newCatColor=COLORS[0];
-let chooserPending=null;
+let chooserPending=null, chooserThen=null;
 let tickerItems=[];
 
 // ── CLEAN DATA ─────────────────────────────────────────────
@@ -851,6 +882,7 @@ function cleanData(d){
     blueprint:str(p.blueprint).startsWith("## ⚠️ Error\nCould not generate blueprint")?"":str(p.blueprint),   // versions before 2.0.2 saved the error text
     tags:(Array.isArray(p.tags)?p.tags:[]).map(t=>str(t)).filter(Boolean),
     tasks:cleanList(p.tasks,t=>({text:str(t.text),done:!!t.done})).items,
+    research:cleanList(p.research,x=>({ask:str(x.ask,"Question"),text:str(x.text),engine:str(x.engine),at:str(x.at)})).items.filter(x=>x.text),
   }));
   return {projects:projs.items,categories:cats.items,statuses:stats.items};
 }
@@ -1026,6 +1058,7 @@ function renderCards(){
         ${notes?`<div class="card-notes" dir="auto">${esc(notes)}</div>`:""}
         ${(p.tasks&&p.tasks.length)?(()=>{const s=taskStats(p.tasks);return `<div class="card-progress"><div class="progress-track"><div class="progress-fill" style="width:${s.pct}%"></div></div><div class="card-progress-label">✅ ${s.done}/${s.total} tasks · ${s.pct}%</div></div>`;})():""}
         ${hasBp?`<div class="card-blueprint-badge">📋 Blueprint ready</div>`:""}
+        ${p.research?.length?`<div class="card-blueprint-badge">🔎 ${p.research.length} saved answer${p.research.length>1?"s":""}</div>`:""}
         ${tags?`<div class="card-tags">${tags}</div>`:""}
       </div>
     </div>`;
@@ -1058,7 +1091,7 @@ function openModal(){
   document.getElementById("blueprint-output").innerHTML="";
   document.getElementById("delete-btn").style.display="none";
   document.getElementById("save-btn").textContent="Save Project";
-  currentTasks=[]; renderTasks();
+  currentTasks=[]; currentResearch=[]; renderTasks(); renderResearch();
   updateBlueprintButton(); showMilestones(); formAtOpen=formState();
   document.getElementById("overlay").classList.add("open"); syncBack();
   setTimeout(()=>document.getElementById("f-title").focus(),300);
@@ -1079,14 +1112,14 @@ function openEditModal(id){
   } else { bpEl.style.display="none"; }
   document.getElementById("delete-btn").style.display="block";
   document.getElementById("save-btn").textContent="Update";
-  currentTasks=JSON.parse(JSON.stringify(p.tasks||[])); renderTasks();
+  currentTasks=JSON.parse(JSON.stringify(p.tasks||[])); currentResearch=(p.research||[]).slice(); renderTasks(); renderResearch();
   updateBlueprintButton(); showMilestones(); formAtOpen=formState();
   document.getElementById("overlay").classList.add("open"); syncBack();
 }
 function closeModal(){document.getElementById("overlay").classList.remove("open");cancelVoice();modalCtx=null;modalParked=false;syncBack();}
 function formState(){
   // Tasks of a saved project are already saved, so they only count for a new one.
-  return JSON.stringify([...["f-title","f-category","f-status","f-notes","f-tags","new-task-input"].map(id=>document.getElementById(id).value),blueprintOutput,editingId?0:currentTasks]);
+  return JSON.stringify([...["f-title","f-category","f-status","f-notes","f-tags","new-task-input"].map(id=>document.getElementById(id).value),blueprintOutput,editingId?0:[currentTasks,currentResearch]]);
 }
 function requestClose(){
   if(formState()===formAtOpen){ closeModal(); return; }
@@ -1198,7 +1231,7 @@ function saveProject(){
     projects=projects.map(p=>p.id===editingId?{...p,...data,updatedAt:new Date().toISOString()}:p);
   } else {
     const id=newId();
-    projects=[{...data,id,createdAt:new Date().toISOString()},...projects];
+    projects=[{...data,research:currentResearch,id,createdAt:new Date().toISOString()},...projects];
     if(modalCtx) modalCtx.id=id;   // an AI answer still on its way will find the project
   }
   if(!persist()){ projects=before; if(modalCtx) modalCtx.id=editingId; return; }   // window stays open, nothing typed is lost
@@ -1213,8 +1246,15 @@ function deleteCurrentProject(){
 
 // ── BLUEPRINT FORMAT ───────────────────────────────────────
 function formatBlueprint(text){
-  return esc(text)   // AI answers are not trusted: make the text safe first, then add our own headings
-    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+  return esc(text)   // AI answers are not trusted: make the text safe first, then add our own headings, bold and links
+    .replace(/^#{1,4} (.+)$/gm, '<h2>$1</h2>')
+    .replace(/^([ \t]*)[-*] +/gm, '$1• ')
+    .replace(/\*\*(?=\S)([^\n]+?)\*\*/g, '<b>$1</b>')
+    .replace(/https?:\/\/(?:(?!&(?:quot|#39|lt|gt);)[^\s<>()\[\]])+/g, u=>{
+      const end=u.match(/[.,;:!?*]*$/)[0], url=u.slice(0,u.length-end.length);
+      return `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>${end}`;
+    })
+    .replace(/<\/h2>\n+/g, '</h2>')
     .replace(/\n/g, '<br>');
 }
 
@@ -1254,8 +1294,7 @@ function goAddKey(){
 async function generateBlueprint(){
   if(!modalCtx) return;
   if(!aiEngine){ openChooser(); return; }
-  const needsKey = (aiEngine==="gemini"&&!geminiApiKey)||(aiEngine==="claude"&&!claudeApiKey)||(aiEngine==="groq"&&!groqApiKey);
-  if(needsKey){ goAddKey(); return; }
+  if(engineNeedsKey()){ goAddKey(); return; }
 
   const title=document.getElementById("f-title").value.trim();
   if(!title){showToast("Enter a project name first");return;}
@@ -1302,10 +1341,7 @@ Be practical and specific to makers/homelab/IoT context. Keep each section conci
   let answer="", error="";
   showBlueprintError("");
   try{
-    if(aiEngine==="claude")        answer = await runClaude(prompt);
-    else if(aiEngine==="gemini")   answer = await runGemini(prompt);
-    else if(aiEngine==="groq")     answer = await runGroq(prompt);
-    else                           answer = await runPollinations(prompt);
+    answer = await runEngine(prompt);
   }catch(e){ error=e.message||"unknown problem"; }
 
   // The user may have closed this project or opened another one while waiting.
@@ -1332,9 +1368,10 @@ Be practical and specific to makers/homelab/IoT context. Keep each section conci
 // ── SHARE WITH AN AI APP ───────────────────────────────────
 const SHARE_ASKS=[
   {id:"all",   label:"Everything",          ask:"Investigate this project idea in depth. Is it realistic, what already exists that is similar, which parts and software fit best, what could go wrong, and what should I do first?"},
-  {id:"parts", label:"Parts and prices",    ask:"Find the parts I need for this project, with a cheaper choice for each one. Ask me which country I am in before you give prices or shops."},
+  {id:"parts", label:"Parts and prices",    ask:"Find the parts I need for this project, with a cheaper choice for each one. Give rough prices, say for which country and how old they are, and remind me to check them."},
   {id:"risks", label:"What could go wrong?",ask:"What could go wrong with this project? Look at safety, electricity, parts that do not work together, and software limits. Tell me how to avoid each problem."},
   {id:"cheap", label:"Simpler or cheaper",  ask:"How can I build this in a simpler or cheaper way? Compare two or three options and tell me which one you would choose."},
+  {id:"own",   label:"My own question",     ask:""},
 ];
 let shareAsk="all";
 // Uses what is on the screen now, so it also works before the project is saved.
@@ -1342,8 +1379,8 @@ function shareText(){
   const val=id=>document.getElementById(id).value.trim();
   const cat=categories.find(c=>c.id===val("f-category")), stat=statuses.find(x=>x.id===val("f-status"));
   const parts=[
-    SHARE_ASKS.find(a=>a.id===shareAsk).ask,
-    "Say clearly when you are not sure, and give links when you can. Answer in the language of my project description.",
+    shareAsk==="own"?(document.getElementById("share-own").value.trim()||"(your question)"):SHARE_ASKS.find(a=>a.id===shareAsk).ask,
+    "Say clearly when you are not sure. Give a link or a part number only if you really know it, never make one up. Use short sections and no tables. Answer in the language of my project description.",
     `PROJECT: ${val("f-title")}`+(cat?`\nCategory: ${cat.label}`:"")+(stat?`\nStatus: ${stat.label}`:"")+(val("f-tags")?`\nTags: ${val("f-tags")}`:""),
   ];
   if(val("f-notes")) parts.push("DESCRIPTION:\n"+val("f-notes"));
@@ -1354,17 +1391,26 @@ function shareText(){
 function openShare(){
   if(!document.getElementById("f-title").value.trim()){showToast("Enter a project name first");return;}
   cancelVoice();
-  document.getElementById("share-btn").textContent=navigator.share?"Share →":"Copy the text";
+  document.getElementById("share-btn").style.display=navigator.share?"block":"none";   // Copy is always there
+  document.getElementById("share-own").value="";
+  showAsking();
   pickShareAsk("all");
   document.getElementById("share-overlay").classList.add("open"); syncBack();
 }
 function pickShareAsk(id){
   shareAsk=id;
   document.getElementById("share-asks").innerHTML=SHARE_ASKS.map(a=>`<button class="fpill ${a.id===id?"active":""}" onclick="pickShareAsk('${a.id}')">${a.label}</button>`).join("");
+  document.getElementById("share-own").style.display=id==="own"?"block":"none";
   document.getElementById("share-text").value=shareText();
+  if(id==="own") document.getElementById("share-own").focus();
+}
+function ownQuestionMissing(){
+  if(shareAsk!=="own"||document.getElementById("share-own").value.trim()) return false;
+  showToast("Type your question first"); return true;
 }
 function closeShare(){document.getElementById("share-overlay").classList.remove("open");syncBack();}
 async function copyShare(){
+  if(ownQuestionMissing()) return;
   const el=document.getElementById("share-text");
   let ok=false;
   try{ await navigator.clipboard.writeText(el.value); ok=true; }
@@ -1372,38 +1418,93 @@ async function copyShare(){
   showToast(ok?"Copied ✓ Paste it in your AI app":"Could not copy. Select the text and copy it");
 }
 async function sendShare(){
+  if(ownQuestionMissing()) return;
   if(!navigator.share) return copyShare();
   try{ await navigator.share({text:document.getElementById("share-text").value}); }
   catch(e){ if(e.name!=="AbortError") copyShare(); }   // AbortError: the user closed the Share menu
 }
 
+// ── RESEARCH: ANSWERS SAVED IN THE PROJECT ─────────────────
+const ENGINE_NAMES={pollinations:"Pollinations",groq:"OpenRouter",gemini:"Gemini",claude:"Claude"};
+function renderResearch(openId){
+  document.getElementById("research-sub").textContent=currentResearch.length?`${currentResearch.length} saved answer${currentResearch.length>1?"s":""}`:"Ask an AI about this project. Answers are saved here";
+  document.getElementById("research-list").innerHTML=currentResearch.map(x=>`<details class="research-item" id="research-${x.id}" ${x.id===openId?"open":""}>
+    <summary dir="auto">${esc(x.ask)}<small>${esc([x.engine,x.at.slice(0,10)].filter(Boolean).join(" · "))}</small></summary>
+    <div class="blueprint-output" dir="auto">${formatBlueprint(x.text)}</div>
+    <button class="btn-delete" type="button" onclick="deleteResearch('${x.id}')">Delete this answer</button>
+  </details>`).join("");
+}
+function deleteResearch(id){
+  if(!confirm("Delete this answer?")) return;
+  currentResearch=currentResearch.filter(x=>x.id!==id);
+  const p=projects.find(x=>x.id===editingId);
+  if(p){ p.research=currentResearch.slice(); persist(); renderCards(); }
+  renderResearch();
+}
+function showAsking(){
+  const busy=!!modalCtx?.asking, b=document.getElementById("ask-btn");
+  b.disabled=busy; b.textContent=busy?"Thinking…":"Ask here →";
+}
+function showShareError(msg){const el=document.getElementById("share-error");el.textContent=msg;el.style.display=msg?"block":"none";}
+async function askHere(){
+  const ctx=modalCtx;
+  if(!ctx||ctx.asking||ownQuestionMissing()) return;
+  if(!aiEngine){ openChooser(askHere); return; }
+  if(engineNeedsKey()){ closeShare(); goAddKey(); return; }
+  const ask=shareAsk==="own"?document.getElementById("share-own").value.trim():SHARE_ASKS.find(a=>a.id===shareAsk).label;
+  const engine=ENGINE_NAMES[aiEngine];
+  ctx.asking=true; showAsking(); showShareError("");
+  let text="", error="";
+  try{ text=await runEngine(document.getElementById("share-text").value); }
+  catch(e){ error=e.message||"unknown problem"; }
+  ctx.asking=false;
+
+  // The user may have closed this project, saved it, or opened another one while waiting.
+  const here = modalCtx && (modalCtx===ctx || (ctx.id && modalCtx.id===ctx.id));
+  if(here) showAsking();
+  if(error){
+    if(here&&isOpen("share-overlay")) showShareError("No answer: "+error);
+    else showToast("The AI could not answer. Try again");
+    return;
+  }
+  const item={id:newId(),ask,text,engine,at:new Date().toISOString()};
+  const p=ctx.id&&projects.find(x=>x.id===ctx.id);
+  if(!p&&!here) return;                        // a new project that was closed without saving
+  let saved=true;
+  if(p){ p.research=[item,...(p.research||[])]; p.updatedAt=item.at; saved=persist(); renderCards(); }
+  if(!here){ if(saved) showToast(`New answer saved in "${p.title}" ✓`); return; }
+  currentResearch=[item,...currentResearch];
+  if(isOpen("share-overlay")){
+    closeShare(); renderResearch(item.id);
+    // Scroll only the project window. scrollIntoView would also move the page behind it.
+    const win=document.querySelector("#overlay .modal"), el=document.getElementById("research-"+item.id);
+    win.scrollTop+=el.getBoundingClientRect().top-win.getBoundingClientRect().top-70;
+  } else renderResearch();
+  if(saved) showToast(p?"Answer saved in the project ✓":"Answer ready. Save the project to keep it");
+}
+
 // ── AI RUNNERS ─────────────────────────────────────────────
+function engineNeedsKey(){return (aiEngine==="gemini"&&!geminiApiKey)||(aiEngine==="claude"&&!claudeApiKey)||(aiEngine==="groq"&&!groqApiKey);}
+function runEngine(prompt){return ({claude:runClaude,gemini:runGemini,groq:runGroq}[aiEngine]||runPollinations)(prompt);}
 const CUT_NOTE="\n\n(The answer was cut off here. Try again for a full one.)";
 async function runPollinations(prompt){
-  // Try up to 3 times with increasing delay
-  const delays=[0,3000,6000];
-  let lastErr;
-  for(let i=0;i<delays.length;i++){
-    if(delays[i]>0){
-      showToast(`Pollinations busy, retrying in ${delays[i]/1000}s…`);
-      await new Promise(r=>setTimeout(r,delays[i]));
+  // Sent as POST, because long questions do not fit in a web address.
+  // Free use is limited to about one answer every 45 seconds; then it replies 402 or 429 and says how long to wait.
+  for(let attempt=1;attempt<=3;attempt++){
+    const res=await fetch("https://text.pollinations.ai/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai",messages:[{role:"user",content:prompt}]})});
+    if(res.status===402||res.status===429){
+      if(attempt===3) break;
+      const wait=Math.min(60,Math.max(1,parseInt(res.headers.get("Retry-After"))||45))+1;
+      showToast(`Free AI limit: waiting ${wait} seconds, then trying again…`);
+      await new Promise(r=>setTimeout(r,wait*1000));
+      continue;
     }
-    try{
-      const res=await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`);
-      if(res.status===429){
-        lastErr=new Error("Pollinations is rate-limited (429). Wait a minute, or switch to OpenRouter or Gemini (free keys) in Settings → AI Engine.");
-        continue;
-      }
-      if(!res.ok) throw new Error("Pollinations error: "+res.status);
-      const text=await res.text();
-      if(!text||text.trim().length<20) throw new Error("Empty response from Pollinations");
-      return text.trim();
-    }catch(e){
-      if(e.message.includes("429")||e.message.includes("rate-limit")){lastErr=e;continue;}
-      throw e;
-    }
+    if(!res.ok) throw new Error("Pollinations error "+res.status);
+    const text=(await res.text()).trim();
+    if(text.length<20) throw new Error("Pollinations sent an empty answer. Please try again.");
+    return text;
   }
-  throw lastErr||new Error("Pollinations unavailable right now. Switch to OpenRouter (free key at openrouter.ai/keys) in Settings → AI Engine.");
+  throw new Error("The free AI is at its limit. Wait a minute, or choose another engine in Settings → AI Engine.");
 }
 async function runGemini(prompt){
   // Model names change often, so try several in order and use the first that exists for this key.
@@ -1472,7 +1573,8 @@ async function runClaude(prompt){
 }
 
 // ── AI CHOOSER ─────────────────────────────────────────────
-function openChooser(){
+function openChooser(then=generateBlueprint){
+  chooserThen=then;
   chooserPending=null;
   ["pollinations","groq","gemini","claude"].forEach(e=>{
     const el=document.getElementById("chooser-"+e);
@@ -1494,9 +1596,8 @@ function confirmChooser(){
   localStorage.setItem(SK_AI_ENGINE,aiEngine);
   closeChooser();
   updateBlueprintButton();
-  const needsKey=(aiEngine==="gemini"&&!geminiApiKey)||(aiEngine==="claude"&&!claudeApiKey)||(aiEngine==="groq"&&!groqApiKey);
-  if(needsKey) goAddKey();
-  else { showToast(aiEngine==="pollinations"?"Pollinations AI ready ✓":"AI engine ready ✓"); setTimeout(generateBlueprint,400); }
+  if(engineNeedsKey()){ if(isOpen("share-overlay")) closeShare(); goAddKey(); }
+  else { showToast(aiEngine==="pollinations"?"Pollinations AI ready ✓":"AI engine ready ✓"); setTimeout(chooserThen,400); }
 }
 
 // ── VOICE ──────────────────────────────────────────────────

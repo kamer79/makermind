@@ -160,3 +160,15 @@ Format: `[vX.Y.Z] — YYYY-MM-DD`
 ### Added
 - "Investigate with another AI app": packs the project into a ready question and opens the phone's Share menu (Claude, ChatGPT, Gemini or any other app), or copies it
 - Four ready questions: everything, parts and prices, what could go wrong, simpler or cheaper. The text can be changed before sending
+
+---
+
+## [v2.3.0] — 2026-12-30
+### Added
+- "Investigate" inside MakerMind: the chosen AI engine answers, and the answers are saved in the project (and in backups)
+- "My own question"
+- Bold text, all headings and links are shown properly in AI answers
+
+### Changed
+- Pollinations: long questions work, and the app waits and tries again when the free limit is reached
+- Ready questions no longer invite the AI to invent links
