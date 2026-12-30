@@ -11,8 +11,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="MakerMind" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" href="icons/icon-192.png" />
-  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="icon" type="image/png" href="icons/lnd-logo-192.png" />
+  <link rel="apple-touch-icon" href="icons/lnd-logo-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
@@ -51,6 +51,9 @@
     #v-home-header { padding:20px 20px 0; flex-shrink:0; }
     #v-home-filters { padding:12px 20px 0; flex-shrink:0; }
     #v-home-grid { flex:1; overflow-y:auto; padding:12px 20px 140px; }
+    .app-brand { display:flex; align-items:center; gap:13px; }
+    .app-brand img { display:block; border-radius:13px; }
+    .app-subtitle a { color:var(--text2); text-decoration:none; }
     .app-label { font-size:10px; letter-spacing:0.18em; color:var(--amber); font-weight:600; text-transform:uppercase; margin-bottom:4px; }
     .app-title { font-family:'Syne',sans-serif; font-size:26px; font-weight:800; letter-spacing:-0.02em; color:#f1f5f9; line-height:1; }
     .app-subtitle { font-size:12px; color:var(--text3); margin-top:3px; }
@@ -281,10 +284,13 @@
   </div>
   <div id="v-home-header">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-      <div>
-        <div class="app-label">AI Project Copilot</div>
-        <div class="app-title">MakerMind</div>
-        <div class="app-subtitle" id="project-count">0 projects</div>
+      <div class="app-brand">
+        <a href="https://kamer79.github.io/labnextdoor/" target="_blank" rel="noopener"><img src="icons/lnd-logo-192.png" width="56" height="56" alt="Lab Next Door website" /></a>
+        <div>
+          <div class="app-label">AI Project Copilot</div>
+          <div class="app-title">MakerMind</div>
+          <div class="app-subtitle"><a href="https://kamer79.github.io/labnextdoor/" target="_blank" rel="noopener">by Lab Next Door</a> · <span id="project-count">0 projects</span></div>
+        </div>
       </div>
     </div>
     <div class="search-wrap">
@@ -394,12 +400,12 @@
 <div class="view" id="v-about">
   <div class="about-scroll">
     <div class="about-hero">
-      <div class="about-logo-wrap"><img src="icons/icon-192.png" width="80" height="80" alt="MakerMind" style="border-radius:18px;" /></div>
+      <div class="about-logo-wrap"><img src="icons/lnd-logo-192.png" width="80" height="80" alt="Lab Next Door" style="border-radius:18px;" /></div>
       <div class="about-app-name">MakerMind</div>
       <div class="about-app-tag">AI Project Copilot for Makers &amp; Builders</div>
       <div class="about-motto">Build. Break. Learn.</div>
       <div class="about-version-wrap">
-        <span class="about-version">v2.0.2 · PWA</span>
+        <span class="about-version">v2.0.3 · PWA</span>
         <button onclick="checkForUpdate()" style="background:transparent;color:var(--amber);border:1px solid rgba(245,158,11,0.3);border-radius:20px;padding:5px 14px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;">↻ Check for Update</button>
       </div>
     </div>
@@ -433,23 +439,33 @@
       <div class="about-section">
         <div class="about-section-title">Created by</div>
         <div class="about-brand-block">
-          <div style="font-size:28px;margin-bottom:10px;">🔧</div>
+          <img src="icons/lnd-logo-192.png" width="64" height="64" alt="Lab Next Door" style="border-radius:14px;margin-bottom:10px;" />
           <div class="about-brand-name">Karim Amer</div>
-          <div class="about-brand-sub">Electrical &amp; Electronics Engineer · Maker · Homelab Builder<br>Cairo, Egypt</div>
-          <div class="about-brand-motto">Lab Nextdoor</div>
+          <div class="about-brand-sub">Electrical and electronics engineer · telecom<br>25 years of experience · Cairo, Egypt</div>
+          <a class="about-brand-motto" href="https://kamer79.github.io/labnextdoor/" target="_blank" rel="noopener" style="text-decoration:none;">Lab Next Door ↗</a>
         </div>
       </div>
       <div class="about-section">
         <div class="about-section-title">Find me online</div>
         <div class="about-card">
+          <a class="about-row" href="https://kamer79.github.io/labnextdoor/" target="_blank" rel="noopener">
+            <div class="about-row-icon" style="background:rgba(245,158,11,0.1);"><img src="icons/lnd-logo-192.png" width="36" height="36" alt="" style="border-radius:10px;" /></div>
+            <div class="about-row-body"><div class="about-row-title">Website: Lab Next Door</div><div class="about-row-sub">Projects, lessons and my journey</div></div>
+            <div class="about-row-arrow">↗</div>
+          </a>
+          <a class="about-row" href="https://www.youtube.com/@Lab.Nextdoor" target="_blank" rel="noopener">
+            <div class="about-row-icon" style="background:rgba(239,68,68,0.1);"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="1" y="4.5" width="22" height="15" rx="4" fill="#ef4444"/><path d="M10 8.5v7l6-3.5z" fill="#fff"/></svg></div>
+            <div class="about-row-body"><div class="about-row-title">YouTube</div><div class="about-row-sub">@Lab.Nextdoor</div></div>
+            <div class="about-row-arrow">↗</div>
+          </a>
           <a class="about-row" href="https://github.com/kamer79" target="_blank" rel="noopener">
             <div class="about-row-icon" style="background:rgba(255,255,255,0.05);"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="color:#e2e8f0"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg></div>
             <div class="about-row-body"><div class="about-row-title">GitHub</div><div class="about-row-sub">github.com/kamer79</div></div>
             <div class="about-row-arrow">↗</div>
           </a>
-          <a class="about-row" href="https://www.facebook.com/share/1GyUm82URK/" target="_blank" rel="noopener">
+          <a class="about-row" href="https://www.facebook.com/profile.php?id=61589834021673" target="_blank" rel="noopener">
             <div class="about-row-icon" style="background:rgba(59,130,246,0.1);"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="color:#3b82f6"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></div>
-            <div class="about-row-body"><div class="about-row-title">Facebook — Lab Nextdoor</div><div class="about-row-sub">Follow the build journey</div></div>
+            <div class="about-row-body"><div class="about-row-title">Facebook</div><div class="about-row-sub">Lab Next Door page</div></div>
             <div class="about-row-arrow">↗</div>
           </a>
         </div>
@@ -471,7 +487,7 @@
         </div>
       </div>
     </div>
-    <div class="about-footer">Built with ♥ in Cairo · AI-powered<br><span style="color:#374151;">© 2025 Karim Amer · Lab Nextdoor</span></div>
+    <div class="about-footer">MakerMind · a <a href="https://kamer79.github.io/labnextdoor/" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;"><b>Lab Next Door</b></a> project · by Karim Amer<br><b>Build. Break. Learn.</b><br>© 2026 Karim Amer</div>
   </div>
 </div>
 
@@ -619,7 +635,7 @@
 
 <script>
 // ── CONSTANTS ──────────────────────────────────────────────
-const APP_VERSION    = "2.0.2";
+const APP_VERSION    = "2.0.3";
 const SK_PROJECTS    = "mm-projects-v2";   // new key
 const SK_IDEAS_LEGACY= "mm-ideas-v1";      // old key for migration
 const SK_CATEGORIES  = "mm-categories-v1";
@@ -650,6 +666,11 @@ const DEFAULT_STATUSES = [
 ];
 
 const VERSION_NOTES = {
+  "2.0.3": [
+    "The right Lab Next Door logo, also beside the app name",
+    "Links to the Lab Next Door website and YouTube",
+    "About page matches Lab Doctor and the website"
+  ],
   "2.0.2": [
     "Your work is safer: a failed or slow AI answer no longer replaces or mixes up plans",
     "Voice input adds to your text instead of replacing it",
@@ -694,7 +715,7 @@ const FALLBACK_TICKER = [
   {type:"use",     text:"Built for Homelab · ESP32 · Smart Home · Electronics · 3D Printing"},
   {type:"ai",      text:"4 AI engines — Pollinations is free, no key needed"},
   {type:"tip",     text:"Use voice input to capture project ideas hands-free"},
-  {type:"version", text:"MakerMind v2.0.2 — AI Project Copilot, tasks and backup"},
+  {type:"version", text:"MakerMind v2.0.3 — AI Project Copilot, tasks and backup"},
   {type:"community",text:"Star us on GitHub — github.com/kamer79"},
 ];
 

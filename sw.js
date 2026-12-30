@@ -1,13 +1,13 @@
-const CACHE   = "makermind-v2.0.2";
-const VERSION = "2.0.2";
+const CACHE   = "makermind-v2.0.3";
+const VERSION = "2.0.3";
 const TICKER  = "/makermind/ticker.json";
 const ASSETS  = [
   "/makermind/",
   "/makermind/index.html",
   "/makermind/manifest.json",
   TICKER,
-  "/makermind/icons/icon-192.png",
-  "/makermind/icons/icon-512.png"
+  "/makermind/icons/lnd-logo-192.png",
+  "/makermind/icons/lnd-logo-512.png"
 ];
 
 self.addEventListener("install", e => {
