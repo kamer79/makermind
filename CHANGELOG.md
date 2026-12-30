@@ -153,3 +153,10 @@ Format: `[vX.Y.Z] — YYYY-MM-DD`
 ### Changed
 - Task changes in a saved project are saved at once
 - Grey text is easier to read
+
+---
+
+## [v2.2.0] — 2026-12-30
+### Added
+- "Investigate with another AI app": packs the project into a ready question and opens the phone's Share menu (Claude, ChatGPT, Gemini or any other app), or copies it
+- Four ready questions: everything, parts and prices, what could go wrong, simpler or cheaper. The text can be changed before sending

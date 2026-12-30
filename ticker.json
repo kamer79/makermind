@@ -2,7 +2,7 @@
   { "type": "tip",       "text": "Use voice input to capture ideas hands-free — tap 🎙 on any field" },
   { "type": "feature",   "text": "Pick your AI engine in Settings — Pollinations is free and needs no key" },
   { "type": "motto",     "text": "Build. Break. Learn." },
-  { "type": "version",   "text": "MakerMind v2.1.0 — blueprint to tasks, Arabic voice, backup reminder" },
+  { "type": "version",   "text": "MakerMind v2.2.0 — send an idea to your favourite AI app" },
   { "type": "tip",       "text": "Add tags to your ideas for faster filtering and searching" },
   { "type": "use",       "text": "Great for ESP32 projects, smart home automations & sourcing lists" },
   { "type": "ai",        "text": "Use free online AI or your own API key — your choice" },

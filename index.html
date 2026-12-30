@@ -426,7 +426,7 @@
       <div class="about-app-tag">AI Project Copilot for Makers &amp; Builders</div>
       <div class="about-motto">Build. Break. Learn.</div>
       <div class="about-version-wrap">
-        <span class="about-version">v2.1.0 · PWA</span>
+        <span class="about-version">v2.2.0 · PWA</span>
         <button onclick="checkForUpdate()" style="background:transparent;color:var(--amber);border:1px solid rgba(245,158,11,0.3);border-radius:20px;padding:5px 14px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;">↻ Check for Update</button>
       </div>
     </div>
@@ -434,6 +434,13 @@
       <div class="about-section">
         <div class="about-section-title">What's New</div>
         <div class="about-card">
+          <div style="padding:14px 16px;border-bottom:1px solid var(--border);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span style="font-size:13px;font-weight:700;color:var(--amber);">v2.2.0</span>
+              <span style="font-size:10px;color:var(--text3);">2026-12-30</span>
+            </div>
+            <div style="font-size:12px;color:var(--text2);">🔎 Investigate with AI: send an idea to Claude, ChatGPT, Gemini or any other app</div>
+          </div>
           <div style="padding:14px 16px;border-bottom:1px solid var(--border);">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
               <span style="font-size:13px;font-weight:700;color:var(--amber);">v2.1.0</span>
@@ -591,6 +598,7 @@
       <div class="bp-error" id="bp-error" style="display:none;"></div>
       <div class="blueprint-output" id="blueprint-output" style="display:none;"></div>
       <button class="btn-milestones" id="milestones-btn" type="button" onclick="addMilestones()" style="display:none;">🏁 Add milestones to my tasks</button>
+      <button class="btn-milestones" type="button" onclick="openShare()" style="color:#93c5fd;border-color:rgba(59,130,246,0.4);">🔎 Investigate with another AI app</button>
     </div>
     <div class="modal-footer">
       <button class="btn-delete" id="delete-btn" onclick="deleteCurrentProject()" style="display:none;">Delete</button>
@@ -640,6 +648,23 @@
   </div>
 </div>
 
+<!-- SHARE WITH AN AI APP -->
+<div class="overlay" id="share-overlay" onclick="if(event.target===this)closeShare()">
+  <div class="chooser-modal">
+    <div class="modal-handle"></div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;"><div class="chooser-title">Investigate with AI</div><button class="close-btn" onclick="closeShare()" aria-label="Close">✕</button></div>
+    <div class="chooser-sub">1. Choose what you want to know. 2. Tap Share and pick your AI app, such as Claude, ChatGPT or Gemini.</div>
+    <div id="share-asks" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;"></div>
+    <label class="form-label" for="share-text">This text will be sent. You can change it.</label>
+    <textarea class="form-input" id="share-text" dir="auto" style="min-height:190px;font-size:12px;unicode-bidi:plaintext;"></textarea>
+    <div class="api-key-notice" style="margin:10px 0 14px;">The app you pick, and the company behind it, will see this text. Remove anything private first. Your API keys are never included.</div>
+    <div style="display:flex;gap:9px;">
+      <button class="btn-ghost" onclick="copyShare()">Copy</button>
+      <button class="btn-primary" id="share-btn" onclick="sendShare()" style="flex:1;">Share →</button>
+    </div>
+  </div>
+</div>
+
 <!-- UNSAVED CHANGES -->
 <div class="overlay" id="unsaved-overlay" onclick="if(event.target===this)closeUnsaved()">
   <div class="chooser-modal">
@@ -683,7 +708,7 @@
 
 <script>
 // ── CONSTANTS ──────────────────────────────────────────────
-const APP_VERSION    = "2.1.0";
+const APP_VERSION    = "2.2.0";
 const SK_PROJECTS    = "mm-projects-v2";   // new key
 const SK_IDEAS_LEGACY= "mm-ideas-v1";      // old key for migration
 const SK_CATEGORIES  = "mm-categories-v1";
@@ -717,6 +742,7 @@ const DEFAULT_STATUSES = [
 ];
 
 const VERSION_NOTES = {
+  "2.2.0": ["Investigate with AI: send an idea to Claude, ChatGPT, Gemini or any other app from your phone's Share menu"],
   "2.1.0": [
     "The phone's Back button closes the open window, not the app",
     "Tasks save at once, and you are asked before losing changes",
@@ -772,7 +798,7 @@ const FALLBACK_TICKER = [
   {type:"use",     text:"Built for Homelab · ESP32 · Smart Home · Electronics · 3D Printing"},
   {type:"ai",      text:"4 AI engines — Pollinations is free, no key needed"},
   {type:"tip",     text:"Use voice input to capture project ideas hands-free"},
-  {type:"version", text:"MakerMind v2.1.0 — blueprint to tasks, Arabic voice, backup reminder"},
+  {type:"version", text:"MakerMind v2.2.0 — send an idea to your favourite AI app"},
   {type:"community",text:"Star us on GitHub — github.com/kamer79"},
 ];
 
@@ -878,7 +904,7 @@ function migrateV1(){
 const isOpen = id => document.getElementById(id).classList.contains("open");
 function openDepth(){
   return (document.getElementById("v-home").classList.contains("active")?0:1)
-    + ["overlay","chooser-overlay","import-overlay","unsaved-overlay"].filter(isOpen).length;
+    + ["overlay","chooser-overlay","share-overlay","import-overlay","unsaved-overlay"].filter(isOpen).length;
 }
 function syncBack(){
   if(backMoving) return;                      // a step back is still running; this is called again when it ends
@@ -891,6 +917,7 @@ window.addEventListener("popstate",e=>{
   if(!backMoving&&openDepth()>backDepth){     // the user pressed Back: close what is on top
     if(isOpen("unsaved-overlay")) closeUnsaved();
     else if(isOpen("import-overlay")) closeImport();
+    else if(isOpen("share-overlay")) closeShare();
     else if(isOpen("chooser-overlay")) closeChooser();
     else if(isOpen("overlay")) requestClose();
     else switchView("home");
@@ -1300,6 +1327,54 @@ Be practical and specific to makers/homelab/IoT context. Keep each section conci
   showMilestones();
   document.getElementById("blueprint-btn").disabled=false;
   document.getElementById("blueprint-btn").textContent=error?"Try again →":"Regenerate →";
+}
+
+// ── SHARE WITH AN AI APP ───────────────────────────────────
+const SHARE_ASKS=[
+  {id:"all",   label:"Everything",          ask:"Investigate this project idea in depth. Is it realistic, what already exists that is similar, which parts and software fit best, what could go wrong, and what should I do first?"},
+  {id:"parts", label:"Parts and prices",    ask:"Find the parts I need for this project, with a cheaper choice for each one. Ask me which country I am in before you give prices or shops."},
+  {id:"risks", label:"What could go wrong?",ask:"What could go wrong with this project? Look at safety, electricity, parts that do not work together, and software limits. Tell me how to avoid each problem."},
+  {id:"cheap", label:"Simpler or cheaper",  ask:"How can I build this in a simpler or cheaper way? Compare two or three options and tell me which one you would choose."},
+];
+let shareAsk="all";
+// Uses what is on the screen now, so it also works before the project is saved.
+function shareText(){
+  const val=id=>document.getElementById(id).value.trim();
+  const cat=categories.find(c=>c.id===val("f-category")), stat=statuses.find(x=>x.id===val("f-status"));
+  const parts=[
+    SHARE_ASKS.find(a=>a.id===shareAsk).ask,
+    "Say clearly when you are not sure, and give links when you can. Answer in the language of my project description.",
+    `PROJECT: ${val("f-title")}`+(cat?`\nCategory: ${cat.label}`:"")+(stat?`\nStatus: ${stat.label}`:"")+(val("f-tags")?`\nTags: ${val("f-tags")}`:""),
+  ];
+  if(val("f-notes")) parts.push("DESCRIPTION:\n"+val("f-notes"));
+  if(currentTasks.length) parts.push("TASKS:\n"+currentTasks.map(t=>`[${t.done?"x":" "}] ${t.text}`).join("\n"));
+  if(blueprintOutput) parts.push("FIRST PLAN (made by AI, it may have mistakes):\n"+blueprintOutput);
+  return parts.join("\n\n");
+}
+function openShare(){
+  if(!document.getElementById("f-title").value.trim()){showToast("Enter a project name first");return;}
+  cancelVoice();
+  document.getElementById("share-btn").textContent=navigator.share?"Share →":"Copy the text";
+  pickShareAsk("all");
+  document.getElementById("share-overlay").classList.add("open"); syncBack();
+}
+function pickShareAsk(id){
+  shareAsk=id;
+  document.getElementById("share-asks").innerHTML=SHARE_ASKS.map(a=>`<button class="fpill ${a.id===id?"active":""}" onclick="pickShareAsk('${a.id}')">${a.label}</button>`).join("");
+  document.getElementById("share-text").value=shareText();
+}
+function closeShare(){document.getElementById("share-overlay").classList.remove("open");syncBack();}
+async function copyShare(){
+  const el=document.getElementById("share-text");
+  let ok=false;
+  try{ await navigator.clipboard.writeText(el.value); ok=true; }
+  catch{ el.select(); try{ok=document.execCommand("copy");}catch{} }
+  showToast(ok?"Copied ✓ Paste it in your AI app":"Could not copy. Select the text and copy it");
+}
+async function sendShare(){
+  if(!navigator.share) return copyShare();
+  try{ await navigator.share({text:document.getElementById("share-text").value}); }
+  catch(e){ if(e.name!=="AbortError") copyShare(); }   // AbortError: the user closed the Share menu
 }
 
 // ── AI RUNNERS ─────────────────────────────────────────────
