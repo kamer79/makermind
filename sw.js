@@ -1,5 +1,5 @@
-const CACHE   = "makermind-v2.0.1";
-const VERSION = "2.0.1";
+const CACHE   = "makermind-v2.0.2";
+const VERSION = "2.0.2";
 const TICKER  = "/makermind/ticker.json";
 const ASSETS  = [
   "/makermind/",
@@ -20,7 +20,7 @@ self.addEventListener("install", e => {
 self.addEventListener("activate", e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith("makermind-v") && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
       .then(() => {
         self.clients.matchAll({type:"window"}).then(clients =>

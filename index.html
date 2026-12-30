@@ -134,6 +134,7 @@
     .blueprint-output { background:#050810; border:1px solid #1e3a5f; border-radius:11px; padding:14px; margin-top:10px; font-size:12px; line-height:1.85; color:#e2e8f0; max-height:320px; overflow-y:auto; white-space:pre-wrap; }
     .blueprint-output h2 { font-size:12px; font-weight:700; color:var(--amber); margin:12px 0 6px; letter-spacing:0.06em; }
     .blueprint-output h2:first-child { margin-top:0; }
+    .bp-error { background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.3); border-radius:11px; padding:12px 14px; margin-top:10px; font-size:12px; line-height:1.6; color:#fca5a5; }
     .shimmer-wrap { display:flex; flex-direction:column; gap:7px; margin-top:10px; }
     .shimmer { background:linear-gradient(90deg,var(--border) 25%,var(--border2) 50%,var(--border) 75%); background-size:200%; animation:shimmer 1.5s infinite; border-radius:5px; height:11px; }
     @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
@@ -321,7 +322,7 @@
           <div class="ai-radio" id="radio-groq"></div>
           <div class="ai-engine-body">
             <div class="ai-engine-name">OpenRouter <span class="engine-badge badge-free">FREE KEY</span></div>
-            <div class="ai-engine-detail">Access free models (Llama, Gemma, Mistral) via OpenRouter. Free API key, no credit card. Browser-compatible.</div>
+            <div class="ai-engine-detail">Picks a free AI model for you. Free API key, no credit card.</div>
             <a class="ai-engine-link" href="https://openrouter.ai/keys" target="_blank" onclick="event.stopPropagation()">→ Get free key at openrouter.ai/keys</a>
           </div>
         </div>
@@ -329,7 +330,7 @@
           <div class="ai-radio" id="radio-gemini"></div>
           <div class="ai-engine-body">
             <div class="ai-engine-name">Google Gemini <span class="engine-badge badge-free">FREE KEY</span></div>
-            <div class="ai-engine-detail">High quality using Gemini Flash. Free key, no credit card, 1,500 requests/day.</div>
+            <div class="ai-engine-detail">High quality using Gemini Flash. Free key with a daily limit, no credit card.</div>
             <a class="ai-engine-link" href="https://aistudio.google.com" target="_blank" onclick="event.stopPropagation()">→ Get free key at aistudio.google.com</a>
           </div>
         </div>
@@ -398,7 +399,7 @@
       <div class="about-app-tag">AI Project Copilot for Makers &amp; Builders</div>
       <div class="about-motto">Build. Break. Learn.</div>
       <div class="about-version-wrap">
-        <span class="about-version">v2.0.1 · PWA</span>
+        <span class="about-version">v2.0.2 · PWA</span>
         <button onclick="checkForUpdate()" style="background:transparent;color:var(--amber);border:1px solid rgba(245,158,11,0.3);border-radius:20px;padding:5px 14px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;">↻ Check for Update</button>
       </div>
     </div>
@@ -536,6 +537,7 @@
         <div class="shimmer" style="width:65%"></div>
         <div class="shimmer" style="width:75%"></div>
       </div>
+      <div class="bp-error" id="bp-error" style="display:none;"></div>
       <div class="blueprint-output" id="blueprint-output" style="display:none;"></div>
     </div>
     <div class="modal-footer">
@@ -547,10 +549,10 @@
 </div>
 
 <!-- AI CHOOSER MODAL -->
-<div class="overlay" id="chooser-overlay">
+<div class="overlay" id="chooser-overlay" onclick="if(event.target===this)closeChooser()">
   <div class="chooser-modal">
     <div class="modal-handle"></div>
-    <div class="chooser-title">Choose your AI engine</div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;"><div class="chooser-title">Choose your AI engine</div><button class="close-btn" onclick="closeChooser()" aria-label="Close">✕</button></div>
     <div class="chooser-sub">MakerMind uses AI to generate project blueprints. Pick what works for you — switch anytime in Settings.</div>
     <div class="engine-option" id="chooser-pollinations" onclick="chooserSelect('pollinations')">
       <div class="engine-icon">🆓</div>
@@ -563,7 +565,7 @@
       <div class="engine-icon">🔀</div>
       <div>
         <div class="engine-name">OpenRouter <span class="engine-badge badge-free">FREE KEY</span></div>
-        <div class="engine-desc">Free access to Llama, Gemma, Mistral and more. Free key at openrouter.ai — no credit card needed.</div>
+        <div class="engine-desc">Picks a free AI model for you. Free key at openrouter.ai — no credit card needed.</div>
         <a class="engine-link" href="https://openrouter.ai/keys" target="_blank" onclick="event.stopPropagation()">→ openrouter.ai/keys</a>
       </div>
     </div>
@@ -571,7 +573,7 @@
       <div class="engine-icon">💎</div>
       <div>
         <div class="engine-name">Google Gemini <span class="engine-badge badge-free">FREE KEY</span></div>
-        <div class="engine-desc">High quality, 1,500 requests/day free. Key at aistudio.google.com.</div>
+        <div class="engine-desc">High quality, free with a daily limit. Key at aistudio.google.com.</div>
         <a class="engine-link" href="https://aistudio.google.com" target="_blank" onclick="event.stopPropagation()">→ aistudio.google.com</a>
       </div>
     </div>
@@ -583,6 +585,18 @@
       </div>
     </div>
     <button class="btn-primary" onclick="confirmChooser()" style="width:100%;margin-top:16px;">Confirm →</button>
+  </div>
+</div>
+
+<!-- IMPORT MODAL -->
+<div class="overlay" id="import-overlay" onclick="if(event.target===this)closeImport()">
+  <div class="chooser-modal">
+    <div class="modal-handle"></div>
+    <div class="chooser-title">Import backup</div>
+    <div class="chooser-sub" id="import-info"></div>
+    <button class="btn-primary" onclick="applyImport(false)" style="width:100%;margin-bottom:10px;">Add to my projects</button>
+    <button class="btn-delete" onclick="applyImport(true)" style="width:100%;margin-bottom:10px;">Replace everything on this device</button>
+    <button class="btn-ghost" onclick="closeImport()" style="width:100%;">Cancel</button>
   </div>
 </div>
 
@@ -605,7 +619,7 @@
 
 <script>
 // ── CONSTANTS ──────────────────────────────────────────────
-const APP_VERSION    = "2.0.1";
+const APP_VERSION    = "2.0.2";
 const SK_PROJECTS    = "mm-projects-v2";   // new key
 const SK_IDEAS_LEGACY= "mm-ideas-v1";      // old key for migration
 const SK_CATEGORIES  = "mm-categories-v1";
@@ -636,6 +650,12 @@ const DEFAULT_STATUSES = [
 ];
 
 const VERSION_NOTES = {
+  "2.0.2": [
+    "Your work is safer: a failed or slow AI answer no longer replaces or mixes up plans",
+    "Voice input adds to your text instead of replacing it",
+    "Importing a backup now asks clearly: replace, add or cancel",
+    "Search also finds tags, and AI engines are up to date"
+  ],
   "2.0.1": [
     "Safer: AI answers and backup files are cleaned before they are shown",
     "A damaged backup file can no longer stop the app from opening",
@@ -674,7 +694,7 @@ const FALLBACK_TICKER = [
   {type:"use",     text:"Built for Homelab · ESP32 · Smart Home · Electronics · 3D Printing"},
   {type:"ai",      text:"4 AI engines — Pollinations is free, no key needed"},
   {type:"tip",     text:"Use voice input to capture project ideas hands-free"},
-  {type:"version", text:"MakerMind v2.0.1 — AI Project Copilot, tasks and backup"},
+  {type:"version", text:"MakerMind v2.0.2 — AI Project Copilot, tasks and backup"},
   {type:"community",text:"Star us on GitHub — github.com/kamer79"},
 ];
 
@@ -682,7 +702,11 @@ const FALLBACK_TICKER = [
 let projects=[], categories=[], statuses=[];
 let activeCategory="all", activeStatus="all";
 let editingId=null, blueprintOutput="", currentTasks=[];
-let recognition=null, listeningField=null;
+let modalCtx=null;          // the project window that is open now: {id} (id is null for a new project)
+let modalParked=false;      // window hidden while the user adds an API key in Settings
+let recognition=null, voiceField=null, voiceBase="", voiceStopping=false, voiceNext=null;
+let pendingImport=null;
+let toastTimer=null, appStarted=false;
 let aiEngine="", claudeApiKey="", geminiApiKey="", groqApiKey="";
 let newCatIcon=ICONS[0], newCatColor=COLORS[0];
 let chooserPending=null;
@@ -718,7 +742,7 @@ function cleanData(d){
     category:ref(p.category,cats.idMap),
     status:ref(p.status,stats.idMap),
     notes:str(p.notes),
-    blueprint:str(p.blueprint),
+    blueprint:str(p.blueprint).startsWith("## ⚠️ Error\nCould not generate blueprint")?"":str(p.blueprint),   // versions before 2.0.2 saved the error text
     tags:(Array.isArray(p.tags)?p.tags:[]).map(t=>str(t)).filter(Boolean),
     tasks:cleanList(p.tasks,t=>({text:str(t.text),done:!!t.done})).items,
   }));
@@ -740,9 +764,15 @@ function load(){
   migrateV1();
 }
 function persist(){
-  localStorage.setItem(SK_PROJECTS,   JSON.stringify(projects));
-  localStorage.setItem(SK_CATEGORIES, JSON.stringify(categories));
-  localStorage.setItem(SK_STATUSES,   JSON.stringify(statuses));
+  try{
+    localStorage.setItem(SK_PROJECTS,   JSON.stringify(projects));
+    localStorage.setItem(SK_CATEGORIES, JSON.stringify(categories));
+    localStorage.setItem(SK_STATUSES,   JSON.stringify(statuses));
+    return true;
+  }catch(e){
+    showToast("Not saved: storage on this device is full");
+    return false;
+  }
 }
 
 // ── MIGRATION v1 → v2 ─────────────────────────────────────
@@ -771,6 +801,7 @@ function switchView(v){
   document.getElementById("nav-"+v).classList.add("active");
   document.getElementById("fab").style.display = v==="home"?"block":"none";
   if(v==="settings") renderSettings();
+  if(v==="home"&&modalParked){ modalParked=false; updateBlueprintButton(); document.getElementById("overlay").classList.add("open"); }
 }
 
 // ── INIT ───────────────────────────────────────────────────
@@ -807,6 +838,8 @@ function updateBlueprintButton(){
 
 // ── FILTERS ────────────────────────────────────────────────
 function renderFilters(){
+  if(!categories.some(c=>c.id===activeCategory)) activeCategory="all";
+  if(!statuses.some(x=>x.id===activeStatus))     activeStatus="all";
   let h=`<button class="fpill ${activeCategory==="all"?"active":""}" onclick="setCat('all')">All <span class="count-badge">${projects.length}</span></button>`;
   categories.forEach(c=>{
     const n=projects.filter(p=>p.category===c.id).length;
@@ -822,26 +855,27 @@ function renderFilters(){
   document.getElementById("status-filters").innerHTML=sh;
   document.getElementById("project-count").textContent=`${projects.length} project${projects.length!==1?"s":""}`;
 }
+function refreshHome(){renderFilters();renderCards();populateSelects();}
 function setCat(id){activeCategory=id;renderFilters();renderCards();}
 function setStat(id){activeStatus=id;renderFilters();renderCards();}
 
 // ── CARDS ──────────────────────────────────────────────────
 function renderCards(){
-  const q=(document.getElementById("search-input")?.value||"").toLowerCase();
+  const q=(document.getElementById("search-input")?.value||"").trim().toLowerCase();
   const filtered=projects.filter(p=>{
     if(activeCategory!=="all"&&p.category!==activeCategory)return false;
     if(activeStatus!=="all"&&p.status!==activeStatus)return false;
-    if(q&&!p.title.toLowerCase().includes(q)&&!(p.notes||"").toLowerCase().includes(q))return false;
-    return true;
+    return !q||[p.title,p.notes,...p.tags,...p.tags.map(t=>"#"+t)].some(t=>t.toLowerCase().includes(q));
   });
   const grid=document.getElementById("cards-grid");
   if(!filtered.length){
-    grid.innerHTML=`<div class="empty-state"><div class="empty-icon">◈</div><div class="empty-title">No projects yet</div><div class="empty-sub">Tap + to create your first project</div></div>`;
+    const [t,sub]=projects.length?["Nothing found","Try another search or filter"]:["No projects yet","Tap + to create your first project"];
+    grid.innerHTML=`<div class="empty-state"><div class="empty-icon">◈</div><div class="empty-title">${t}</div><div class="empty-sub">${sub}</div></div>`;
     return;
   }
   grid.innerHTML=filtered.map(p=>{
-    const cat =categories.find(c=>c.id===p.category)||{icon:"◈",color:"#6b7280",label:"?"};
-    const stat=statuses.find(s=>s.id===p.status)||{color:"#6b7280",label:p.status};
+    const cat =categories.find(c=>c.id===p.category)||{icon:"◈",color:"#6b7280",label:"No category"};
+    const stat=statuses.find(s=>s.id===p.status)||{color:"#6b7280",label:"No status"};
     const notes=p.notes?(p.notes.length>90?p.notes.slice(0,90)+"…":p.notes):"";
     const tags=(p.tags||[]).map(t=>`<span class="tag">#${esc(t)}</span>`).join("");
     const hasBp = !!(p.blueprint);
@@ -865,18 +899,27 @@ function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").repl
 
 // ── MODAL ──────────────────────────────────────────────────
 function populateSelects(){
-  document.getElementById("f-category").innerHTML=categories.map(c=>`<option value="${c.id}">${esc(c.icon)} ${esc(c.label)}</option>`).join("");
-  document.getElementById("f-status").innerHTML=statuses.map(s=>`<option value="${s.id}">${esc(s.label)}</option>`).join("");
+  const cat=document.getElementById("f-category"), stat=document.getElementById("f-status");
+  const keep=[cat.value,stat.value];   // a project window may be waiting, so keep its choices
+  cat.innerHTML=categories.map(c=>`<option value="${c.id}">${esc(c.icon)} ${esc(c.label)}</option>`).join("");
+  stat.innerHTML=statuses.map(s=>`<option value="${s.id}">${esc(s.label)}</option>`).join("");
+  cat.value=keep[0]; stat.value=keep[1];
+}
+function resetModalParts(){
+  modalParked=false;
+  document.getElementById("new-task-input").value="";
+  document.getElementById("shimmer").style.display="none";
+  document.getElementById("blueprint-btn").disabled=false;
+  showBlueprintError("");
 }
 function openModal(){
-  editingId=null; blueprintOutput="";
+  editingId=null; blueprintOutput=""; modalCtx={id:null}; resetModalParts();
   document.getElementById("modal-title").textContent="New Project";
   ["f-title","f-notes","f-tags"].forEach(id=>document.getElementById(id).value="");
   document.getElementById("f-category").value=categories[0]?.id||"";
   document.getElementById("f-status").value=statuses[0]?.id||"";
   document.getElementById("blueprint-output").style.display="none";
   document.getElementById("blueprint-output").innerHTML="";
-  document.getElementById("shimmer").style.display="none";
   document.getElementById("delete-btn").style.display="none";
   document.getElementById("save-btn").textContent="Save Project";
   currentTasks=[]; renderTasks();
@@ -886,7 +929,7 @@ function openModal(){
 }
 function openEditModal(id){
   const p=projects.find(x=>x.id===id); if(!p) return;
-  editingId=id; blueprintOutput=p.blueprint||"";
+  editingId=id; blueprintOutput=p.blueprint||""; modalCtx={id}; resetModalParts();
   document.getElementById("modal-title").textContent="Edit Project";
   document.getElementById("f-title").value=p.title;
   document.getElementById("f-category").value=p.category;
@@ -898,14 +941,13 @@ function openEditModal(id){
     bpEl.innerHTML=formatBlueprint(blueprintOutput);
     bpEl.style.display="block";
   } else { bpEl.style.display="none"; }
-  document.getElementById("shimmer").style.display="none";
   document.getElementById("delete-btn").style.display="block";
   document.getElementById("save-btn").textContent="Update";
   currentTasks=JSON.parse(JSON.stringify(p.tasks||[])); renderTasks();
   updateBlueprintButton();
   document.getElementById("overlay").classList.add("open");
 }
-function closeModal(){document.getElementById("overlay").classList.remove("open");stopVoice();}
+function closeModal(){document.getElementById("overlay").classList.remove("open");cancelVoice();modalCtx=null;modalParked=false;}
 function handleOverlayClick(e){if(e.target===document.getElementById("overlay"))closeModal();}
 // ── TASKS ──────────────────────────────────────────────────
 function taskStats(tasks){const t=(tasks||[]).length,d=(tasks||[]).filter(x=>x.done).length;return {total:t,done:d,pct:t?Math.round(d/t*100):0};}
@@ -946,36 +988,49 @@ function importData(ev){
       if(!d||d.app!=="MakerMind"||!Array.isArray(d.projects)) throw new Error("This is not a MakerMind backup file.");
       const b=cleanData(d);
       const skipped=d.projects.length-b.projects.length;
-      const replaceAll=confirm(`Backup has ${b.projects.length} project(s).\n\nOK = REPLACE everything on this device\nCancel = MERGE (add new projects, keep what you have)`);
-      if(replaceAll){
-        projects=b.projects;
-        if(b.categories.length) categories=b.categories;
-        if(b.statuses.length) statuses=b.statuses;
-      } else {
-        const have=new Set(projects.map(p=>p.id));
-        projects=[...projects,...b.projects.filter(p=>!have.has(p.id))];
-        b.categories.forEach(c=>{if(!categories.some(x=>x.id===c.id))categories.push(c);});
-        b.statuses.forEach(s=>{if(!statuses.some(x=>x.id===s.id))statuses.push(s);});
-      }
-      persist(); renderSettings(); renderFilters(); renderCards(); populateSelects();
-      showToast(skipped?`Backup restored, ${skipped} damaged project(s) skipped`:"Backup restored ✓");
-    }catch(e){showToast("Import failed: "+e.message);}
+      pendingImport={b,skipped};
+      document.getElementById("import-info").textContent=`This backup has ${b.projects.length} project(s)${skipped?` (${skipped} damaged, will be skipped)`:""}. You have ${projects.length} on this device. "Add" keeps yours and adds the ones you don't have. "Replace" deletes yours first.`;
+      document.getElementById("import-overlay").classList.add("open");
+    }catch(e){showToast(e instanceof SyntaxError?"Import failed: this file is damaged or not a backup":"Import failed: "+e.message);}
   };
   r.readAsText(file);
+}
+function closeImport(){pendingImport=null;document.getElementById("import-overlay").classList.remove("open");}
+function applyImport(replaceAll){
+  if(!pendingImport)return;
+  const {b,skipped}=pendingImport, before=[projects,categories,statuses];
+  closeImport();
+  if(replaceAll){
+    projects=b.projects;
+    if(b.categories.length) categories=b.categories;
+    if(b.statuses.length) statuses=b.statuses;
+  } else {
+    const missing=(mine,theirs)=>theirs.filter(x=>!mine.some(m=>m.id===x.id));
+    projects  =[...projects,  ...missing(projects,b.projects)];
+    categories=[...categories,...missing(categories,b.categories)];
+    statuses  =[...statuses,  ...missing(statuses,b.statuses)];
+  }
+  if(!persist()){ [projects,categories,statuses]=before; persist(); showToast("Import failed: storage on this device is full"); return; }
+  renderSettings(); refreshHome();
+  showToast(skipped?`Backup restored, ${skipped} damaged project(s) skipped`:"Backup restored ✓");
 }
 function saveProject(){
   const title=document.getElementById("f-title").value.trim();
   if(!title){showToast("Please enter a project name");return;}
+  if(document.getElementById("new-task-input").value.trim()) addTask();   // typed but "+ Add" not tapped
   const tags=document.getElementById("f-tags").value.split(",").map(t=>t.trim()).filter(Boolean);
   const data={title,category:document.getElementById("f-category").value,status:document.getElementById("f-status").value,notes:document.getElementById("f-notes").value.trim(),tags,blueprint:blueprintOutput,tasks:currentTasks};
-  if(editingId){
+  const before=projects, isUpdate=projects.some(p=>p.id===editingId);
+  if(isUpdate){
     projects=projects.map(p=>p.id===editingId?{...p,...data,updatedAt:new Date().toISOString()}:p);
-    showToast("Project updated ✓");
   } else {
-    projects.unshift({...data,id:Date.now().toString(),createdAt:new Date().toISOString()});
-    showToast("Project saved ✓");
+    const id=newId();
+    projects=[{...data,id,createdAt:new Date().toISOString()},...projects];
+    if(modalCtx) modalCtx.id=id;   // an AI answer still on its way will find the project
   }
-  persist(); renderFilters(); renderCards(); closeModal();
+  if(!persist()){ projects=before; if(modalCtx) modalCtx.id=editingId; return; }   // window stays open, nothing typed is lost
+  renderFilters(); renderCards(); closeModal();
+  showToast(isUpdate?"Project updated ✓":"Project saved ✓");
 }
 function deleteCurrentProject(){
   if(!editingId||!confirm("Delete this project?"))return;
@@ -991,10 +1046,23 @@ function formatBlueprint(text){
 }
 
 // ── GENERATE BLUEPRINT ─────────────────────────────────────
+function showBlueprintError(msg){
+  const el=document.getElementById("bp-error");
+  el.textContent=msg; el.style.display=msg?"block":"none";
+}
+// Hide the project window without losing it. It comes back when the key is saved or Projects is tapped.
+function goAddKey(){
+  cancelVoice();
+  document.getElementById("overlay").classList.remove("open");
+  modalParked=true;
+  switchView("settings");
+  showToast("Add your API key. Your project is waiting");
+}
 async function generateBlueprint(){
+  if(!modalCtx) return;
   if(!aiEngine){ openChooser(); return; }
   const needsKey = (aiEngine==="gemini"&&!geminiApiKey)||(aiEngine==="claude"&&!claudeApiKey)||(aiEngine==="groq"&&!groqApiKey);
-  if(needsKey){ closeModal(); switchView("settings"); showToast("Add your API key in Settings → AI Engine"); return; }
+  if(needsKey){ goAddKey(); return; }
 
   const title=document.getElementById("f-title").value.trim();
   if(!title){showToast("Enter a project name first");return;}
@@ -1037,24 +1105,38 @@ One specific, concrete action to take today to start this project.
 
 Be practical and specific to makers/homelab/IoT context. Keep each section concise.`;
 
+  const ctx=modalCtx;
+  let answer="", error="";
+  showBlueprintError("");
   try{
-    if(aiEngine==="claude")        blueprintOutput = await runClaude(prompt);
-    else if(aiEngine==="gemini")   blueprintOutput = await runGemini(prompt);
-    else if(aiEngine==="groq")     blueprintOutput = await runGroq(prompt);
-    else                            blueprintOutput = await runPollinations(prompt);
-  }catch(e){
-    blueprintOutput = "## ⚠️ Error\nCould not generate blueprint: "+e.message+"\n\nTip: Check Settings → AI Engine";
-  }
+    if(aiEngine==="claude")        answer = await runClaude(prompt);
+    else if(aiEngine==="gemini")   answer = await runGemini(prompt);
+    else if(aiEngine==="groq")     answer = await runGroq(prompt);
+    else                           answer = await runPollinations(prompt);
+  }catch(e){ error=e.message||"unknown problem"; }
 
+  // The user may have closed this project or opened another one while waiting.
+  const stillOpen = modalCtx && (modalCtx===ctx || (ctx.id && modalCtx.id===ctx.id));
+  if(!stillOpen){
+    const p=ctx.id&&projects.find(x=>x.id===ctx.id);
+    if(error||!p) return;
+    if(p.blueprint){ showToast(`New blueprint for "${p.title}" was not used`); return; }
+    p.blueprint=answer;
+    if(persist()){ renderCards(); showToast(`Blueprint for "${p.title}" is ready ✓`); }
+    return;
+  }
+  if(error) showBlueprintError("Could not generate the blueprint: "+error.replace(/\.$/,"")+"."+(blueprintOutput?" Your old blueprint is kept.":""));
+  else blueprintOutput=answer;
   document.getElementById("shimmer").style.display="none";
   const bpEl=document.getElementById("blueprint-output");
   bpEl.innerHTML=formatBlueprint(blueprintOutput);
-  bpEl.style.display="block";
+  bpEl.style.display=blueprintOutput?"block":"none";
   document.getElementById("blueprint-btn").disabled=false;
-  document.getElementById("blueprint-btn").textContent="Regenerate →";
+  document.getElementById("blueprint-btn").textContent=error?"Try again →":"Regenerate →";
 }
 
 // ── AI RUNNERS ─────────────────────────────────────────────
+const CUT_NOTE="\n\n(The answer was cut off here. Try again for a full one.)";
 async function runPollinations(prompt){
   // Try up to 3 times with increasing delay
   const delays=[0,3000,6000];
@@ -1083,25 +1165,28 @@ async function runPollinations(prompt){
 }
 async function runGemini(prompt){
   // Model names change often, so try several in order and use the first that exists for this key.
-  const models=["gemini-2.5-flash","gemini-2.0-flash","gemini-flash-latest"];
+  const models=["gemini-3.8-flash","gemini-flash-latest","gemini-3.5-flash-lite"];
   let lastErr;
   for(const m of models){
-    const url=`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${geminiApiKey}`;
-    const res=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+    const url=`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`;
+    const res=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":geminiApiKey},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
     const data=await res.json();
     if(data.error){
       lastErr=new Error(data.error.message);
-      if(res.status===404) continue;   // model retired, try the next one
+      if([404,429,503].includes(res.status)) continue;   // retired, over its limit or busy: try the next one
       throw lastErr;
     }
-    return data.candidates?.[0]?.content?.parts?.[0]?.text||"No response.";
+    const c=data.candidates?.[0];
+    const out=(c?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||"").join("").trim();
+    if(out) return c.finishReason==="MAX_TOKENS"?out+CUT_NOTE:out;
+    lastErr=new Error("Gemini sent an empty answer. Please try again.");
   }
   throw lastErr||new Error("No Gemini model available for this key.");
 }
 async function runGroq(prompt){
   // Engine id "groq" is kept internally so saved settings still work. It is OpenRouter.
   // "openrouter/free" auto-picks a live free model, so it does not go stale like fixed model names.
-  const models=["openrouter/free","meta-llama/llama-3.3-70b-instruct:free"];
+  const models=["openrouter/free","google/gemma-4-31b-it:free"];
   let lastErr;
   for(const m of models){
     const res=await fetch("https://openrouter.ai/api/v1/chat/completions",{
@@ -1112,7 +1197,7 @@ async function runGroq(prompt){
         "HTTP-Referer":"https://kamer79.github.io/makermind",
         "X-Title":"MakerMind"
       },
-      body:JSON.stringify({model:m,messages:[{role:"user",content:prompt}],max_tokens:1000})
+      body:JSON.stringify({model:m,messages:[{role:"user",content:prompt}],max_tokens:4000})
     });
     const data=await res.json();
     if(data.error){
@@ -1121,7 +1206,7 @@ async function runGroq(prompt){
       throw lastErr;
     }
     const out=data.choices?.[0]?.message?.content;
-    if(out) return out;
+    if(out) return data.choices[0].finish_reason==="length"?out+CUT_NOTE:out;
   }
   throw lastErr||new Error("OpenRouter returned no response.");
 }
@@ -1134,11 +1219,14 @@ async function runClaude(prompt){
       "anthropic-version":"2023-06-01",
       "anthropic-dangerous-direct-browser-access":"true"
     },
-    body:JSON.stringify({model:"claude-haiku-4-5-20251001",max_tokens:800,messages:[{role:"user",content:prompt}]})
+    body:JSON.stringify({model:"claude-haiku-5-5",max_tokens:4000,output_config:{effort:"low"},messages:[{role:"user",content:prompt}]})
   });
   const data=await res.json();
   if(data.error) throw new Error(data.error.message);
-  return data.content?.map(b=>b.text||"").join("\n").trim()||"No response.";
+  if(data.stop_reason==="refusal") throw new Error("Claude declined this request. Try wording the project differently.");
+  const out=(data.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("\n").trim();
+  if(!out) throw new Error("Claude sent an empty answer. Please try again.");
+  return data.stop_reason==="max_tokens"?out+CUT_NOTE:out;
 }
 
 // ── AI CHOOSER ─────────────────────────────────────────────
@@ -1150,6 +1238,7 @@ function openChooser(){
   });
   document.getElementById("chooser-overlay").classList.add("open");
 }
+function closeChooser(){chooserPending=null;document.getElementById("chooser-overlay").classList.remove("open");}
 function chooserSelect(engine){
   chooserPending=engine;
   ["pollinations","groq","gemini","claude"].forEach(e=>{
@@ -1164,7 +1253,7 @@ function confirmChooser(){
   document.getElementById("chooser-overlay").classList.remove("open");
   updateBlueprintButton();
   const needsKey=(aiEngine==="gemini"&&!geminiApiKey)||(aiEngine==="claude"&&!claudeApiKey)||(aiEngine==="groq"&&!groqApiKey);
-  if(needsKey){ closeModal(); switchView("settings"); showToast("Add your API key in Settings → AI Engine"); }
+  if(needsKey) goAddKey();
   else { showToast(aiEngine==="pollinations"?"Pollinations AI ready ✓":"AI engine ready ✓"); setTimeout(generateBlueprint,400); }
 }
 
@@ -1173,22 +1262,37 @@ function initVoice(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){document.querySelectorAll(".voice-btn,.notes-voice-btn").forEach(b=>{b.style.opacity="0.3";b.style.cursor="not-allowed";b.onclick=()=>showToast("Use Chrome on Android for voice");});return;}
   recognition=new SR(); recognition.continuous=false; recognition.interimResults=true; recognition.lang="en-US";
-  recognition.onresult=e=>{const t=Array.from(e.results).map(r=>r[0].transcript).join("");document.getElementById(listeningField==="title"?"f-title":"f-notes").value=t;};
-  recognition.onend=()=>stopVoice();
-  recognition.onerror=e=>{stopVoice();if(e.error!=="aborted")showToast("Voice: "+e.error);};
+  recognition.onresult=e=>{
+    if(!voiceField) return;
+    const t=Array.from(e.results).map(r=>r[0].transcript).join("").trim();
+    document.getElementById(voiceField==="title"?"f-title":"f-notes").value=voiceBase+(voiceBase&&t?" ":"")+t;
+  };
+  recognition.onend=()=>{
+    const next=voiceNext;
+    voiceField=null; voiceNext=null; voiceStopping=false; showListening(null);
+    if(next) startVoice(next);
+  };
+  recognition.onerror=e=>{if(e.error!=="aborted")showToast(e.error==="no-speech"?"Nothing heard, try again":"Voice: "+e.error);};
 }
+function showListening(field){
+  [["title","voice-title-btn"],["notes","voice-notes-btn"]].forEach(([f,id])=>{const b=document.getElementById(id);b.classList.toggle("listening",f===field);b.textContent=f===field?"⏹":"🎙";});
+}
+function startVoice(field){
+  voiceBase=document.getElementById(field==="title"?"f-title":"f-notes").value.trim();   // new words are added after this
+  try{recognition.start();voiceField=field;showListening(field);showToast("Listening… speak now");}
+  catch{voiceField=null;showListening(null);showToast("Voice is busy, try again");}
+}
+// The last words arrive a moment after stopping, so voiceField is kept until the phone says it has ended.
 function toggleVoice(field){
-  if(listeningField===field){stopVoice();return;}
-  if(listeningField)stopVoice();
-  listeningField=field;
-  const btn=document.getElementById(field==="title"?"voice-title-btn":"voice-notes-btn");
-  btn.classList.add("listening"); btn.textContent="⏹";
-  try{recognition.start();showToast("Listening… speak now");}catch{stopVoice();}
+  if(!voiceField){startVoice(field);return;}
+  voiceNext=(field===voiceField&&!voiceStopping)?null:field;
+  voiceStopping=true; showListening(null);
+  try{recognition.stop();}catch{}
 }
-function stopVoice(){
-  listeningField=null;
-  ["voice-title-btn","voice-notes-btn"].forEach(id=>{const b=document.getElementById(id);if(b){b.classList.remove("listening");b.textContent="🎙";}});
-  try{recognition?.stop();}catch{}
+function cancelVoice(){
+  if(!voiceField) return;
+  voiceField=null; voiceNext=null; voiceStopping=false; showListening(null);
+  try{recognition.abort();}catch{}
 }
 
 // ── SETTINGS ───────────────────────────────────────────────
@@ -1209,7 +1313,7 @@ function renderEngineUI(){
   const keyNotice=document.getElementById("api-key-notice");
   const cfgs={
     groq:   {label:"Your OpenRouter API Key", notice:"🔒 Free key at openrouter.ai/keys — no credit card. Stored only on this device.", placeholder:"sk-or-…", check:()=>groqApiKey, hint:"No OpenRouter key yet — get yours free at openrouter.ai/keys"},
-    gemini: {label:"Your Gemini API Key", notice:"🔒 Free key at aistudio.google.com — no credit card. Stored only on this device.", placeholder:"AIza…", check:()=>geminiApiKey, hint:"No Gemini key yet — get yours free at aistudio.google.com"},
+    gemini: {label:"Your Gemini API Key", notice:"🔒 Free key at aistudio.google.com — no credit card. Stored only on this device.", placeholder:"Paste your Gemini key…", check:()=>geminiApiKey, hint:"No Gemini key yet — get yours free at aistudio.google.com"},
     claude: {label:"Your Claude API Key", notice:"🔒 Stored only in this browser. Never shared or in source code.",                 placeholder:"sk-ant-…",check:()=>claudeApiKey, hint:"No Claude key yet — get yours at console.anthropic.com"},
   };
   const cfg=cfgs[aiEngine];
@@ -1229,12 +1333,13 @@ function saveApiKey(){
   const val=document.getElementById("settings-api-key").value.trim();
   if(!val){showToast("Enter your API key first");return;}
   if(aiEngine==="groq"&&!val.startsWith("sk-or-")){showToast("OpenRouter key should start with sk-or-…");return;}
-  if(aiEngine==="gemini"&&!val.startsWith("AIza")){showToast("Gemini key should start with AIza…");return;}
+  if(aiEngine==="gemini"&&(val.startsWith("sk-")||/\s/.test(val))){showToast("This does not look like a Gemini key");return;}
   if(aiEngine==="claude"&&!val.startsWith("sk-ant-")){showToast("Claude key should start with sk-ant-…");return;}
   if(aiEngine==="groq")        {groqApiKey=val;   localStorage.setItem(SK_GROQ_KEY,val);}
   else if(aiEngine==="gemini") {geminiApiKey=val; localStorage.setItem(SK_GEMINI_KEY,val);}
   else if(aiEngine==="claude") {claudeApiKey=val; localStorage.setItem(SK_CLAUDE_KEY,val);}
   renderEngineUI(); updateBlueprintButton();
+  if(modalParked){ switchView("home"); showToast("Key saved ✓ Now tap Generate"); return; }
   showToast("Key saved on this device ✓");
 }
 
@@ -1292,8 +1397,8 @@ function toggleRenameRow(type,id){
 function saveRename(type,id){
   const val=document.getElementById(`${type}-rename-input-${id}`).value.trim();
   if(!val){showToast("Name can't be empty");return;}
-  if(type==="cat"){categories=categories.map(c=>c.id===id?{...c,label:val}:c);persist();renderCatList();renderFilters();populateSelects();}
-  else            {statuses=statuses.map(s=>s.id===id?{...s,label:val}:s);persist();renderStatusList();renderFilters();populateSelects();}
+  if(type==="cat"){categories=categories.map(c=>c.id===id?{...c,label:val}:c);if(!persist())return;renderCatList();refreshHome();}
+  else            {statuses=statuses.map(s=>s.id===id?{...s,label:val}:s);if(!persist())return;renderStatusList();refreshHome();}
   showToast("Renamed ✓");
 }
 function renderIconPicker(){document.getElementById("icon-picker").innerHTML=ICONS.map(ic=>`<div class="icon-option ${ic===newCatIcon?"selected":""}" onclick="selectIcon('${ic}')">${ic}</div>`).join("");}
@@ -1304,25 +1409,27 @@ function addCategory(){
   const name=document.getElementById("new-cat-name").value.trim();
   if(!name){showToast("Enter a category name");return;}
   categories.push({id:"cat_"+Date.now(),label:name,icon:newCatIcon,color:newCatColor});
-  persist();populateSelects();renderCatList();renderFilters();
+  if(!persist()){categories.pop();return;}
+  renderCatList();refreshHome();
   document.getElementById("new-cat-name").value="";
   showToast(`"${name}" added ✓`);
 }
-function moveCat(i,dir){const j=i+dir;if(j<0||j>=categories.length)return;[categories[i],categories[j]]=[categories[j],categories[i]];persist();renderCatList();renderFilters();populateSelects();}
-function deleteCat(id){const n=projects.filter(p=>p.category===id).length;if(n&&!confirm(`${n} project(s) use this. Delete anyway?`))return;categories=categories.filter(c=>c.id!==id);persist();renderCatList();renderFilters();populateSelects();showToast("Removed");}
+function moveCat(i,dir){const j=i+dir;if(j<0||j>=categories.length)return;[categories[i],categories[j]]=[categories[j],categories[i]];persist();renderCatList();refreshHome();}
+function deleteCat(id){const n=projects.filter(p=>p.category===id).length;if(n&&!confirm(`${n} project(s) use this. Delete anyway?`))return;categories=categories.filter(c=>c.id!==id);persist();renderCatList();refreshHome();showToast("Removed");}
 function addStatus(){
   const name=document.getElementById("new-status-name").value.trim();
   const color=document.getElementById("new-status-color").value;
   if(!name){showToast("Enter a status name");return;}
   statuses.push({id:"stat_"+Date.now(),label:name,color});
-  persist();populateSelects();renderStatusList();renderFilters();
+  if(!persist()){statuses.pop();return;}
+  renderStatusList();refreshHome();
   document.getElementById("new-status-name").value="";
   showToast(`"${name}" added ✓`);
 }
-function moveStat(i,dir){const j=i+dir;if(j<0||j>=statuses.length)return;[statuses[i],statuses[j]]=[statuses[j],statuses[i]];persist();renderStatusList();renderFilters();populateSelects();}
-function deleteStat(id){const n=projects.filter(p=>p.status===id).length;if(n&&!confirm(`${n} project(s) use this. Delete anyway?`))return;statuses=statuses.filter(s=>s.id!==id);persist();renderStatusList();renderFilters();populateSelects();showToast("Removed");}
-function clearAllProjects(){if(!confirm(`Delete all ${projects.length} project(s)? Cannot be undone.`))return;projects=[];persist();renderFilters();renderCards();showToast("All projects cleared");}
-function resetDefaults(){if(!confirm("Restore defaults? Your projects are kept."))return;categories=JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));statuses=JSON.parse(JSON.stringify(DEFAULT_STATUSES));persist();renderSettings();renderFilters();populateSelects();showToast("Defaults restored");}
+function moveStat(i,dir){const j=i+dir;if(j<0||j>=statuses.length)return;[statuses[i],statuses[j]]=[statuses[j],statuses[i]];persist();renderStatusList();refreshHome();}
+function deleteStat(id){const n=projects.filter(p=>p.status===id).length;if(n&&!confirm(`${n} project(s) use this. Delete anyway?`))return;statuses=statuses.filter(s=>s.id!==id);persist();renderStatusList();refreshHome();showToast("Removed");}
+function clearAllProjects(){if(!confirm(`Delete all ${projects.length} project(s)? Cannot be undone.`))return;projects=[];persist();renderSettings();refreshHome();showToast("All projects cleared");}
+function resetDefaults(){if(!confirm("Restore defaults? Your projects are kept."))return;categories=JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));statuses=JSON.parse(JSON.stringify(DEFAULT_STATUSES));persist();renderSettings();refreshHome();showToast("Defaults restored");}
 
 // ── TICKER ─────────────────────────────────────────────────
 async function initTicker(){
@@ -1381,16 +1488,19 @@ function checkForUpdate(){
 function showToast(msg){
   const t=document.getElementById("toast");
   t.textContent=msg; t.classList.add("show");
-  setTimeout(()=>t.classList.remove("show"),2800);
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove("show"),2800);
 }
 
 // ── GLOBAL ERROR HANDLER ───────────────────────────────────
 window.onerror=function(msg,src,line,col,err){
+  // After the app has started, a small error must not replace the screen (and what is typed on it).
+  if(appStarted){ showToast("Something went wrong. Your saved projects are safe"); return false; }
   document.body.innerHTML='<div style="padding:40px;color:#e2e8f0;font-family:sans-serif;background:#0a0a0f;min-height:100vh;"><div style="font-size:24px;margin-bottom:16px;">⚠️ MakerMind</div><div style="color:#f59e0b;margin-bottom:12px;">Something went wrong loading the app.</div><div style="font-size:13px;color:#6b7280;margin-bottom:20px;">'+esc(msg)+'</div><button onclick="window.location.reload()" style="background:#f59e0b;color:#000;border:none;padding:12px 24px;border-radius:10px;font-size:14px;cursor:pointer;">Reload App</button></div>';
   return true;
 };
 
-try{ init(); } catch(e){ window.onerror(e.message,"",0,0,e); }
+try{ init(); appStarted=true; } catch(e){ window.onerror(e.message,"",0,0,e); }
 </script>
 </body>
 </html>
