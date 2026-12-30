@@ -398,7 +398,7 @@
       <div class="about-app-tag">AI Project Copilot for Makers &amp; Builders</div>
       <div class="about-motto">Build. Break. Learn.</div>
       <div class="about-version-wrap">
-        <span class="about-version">v2.0.0 · PWA</span>
+        <span class="about-version">v2.0.1 · PWA</span>
         <button onclick="checkForUpdate()" style="background:transparent;color:var(--amber);border:1px solid rgba(245,158,11,0.3);border-radius:20px;padding:5px 14px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;">↻ Check for Update</button>
       </div>
     </div>
@@ -605,7 +605,7 @@
 
 <script>
 // ── CONSTANTS ──────────────────────────────────────────────
-const APP_VERSION    = "2.0.0";
+const APP_VERSION    = "2.0.1";
 const SK_PROJECTS    = "mm-projects-v2";   // new key
 const SK_IDEAS_LEGACY= "mm-ideas-v1";      // old key for migration
 const SK_CATEGORIES  = "mm-categories-v1";
@@ -636,6 +636,11 @@ const DEFAULT_STATUSES = [
 ];
 
 const VERSION_NOTES = {
+  "2.0.1": [
+    "Safer: AI answers and backup files are cleaned before they are shown",
+    "A damaged backup file can no longer stop the app from opening",
+    "Old copies of the news ticker no longer pile up"
+  ],
   "2.0.0": [
     "Tasks per project with a progress bar",
     "Backup & restore: export/import your data as a JSON file",
@@ -669,7 +674,7 @@ const FALLBACK_TICKER = [
   {type:"use",     text:"Built for Homelab · ESP32 · Smart Home · Electronics · 3D Printing"},
   {type:"ai",      text:"4 AI engines — Pollinations is free, no key needed"},
   {type:"tip",     text:"Use voice input to capture project ideas hands-free"},
-  {type:"version", text:"MakerMind v2.0.0 — AI Project Copilot, tasks and backup"},
+  {type:"version", text:"MakerMind v2.0.1 — AI Project Copilot, tasks and backup"},
   {type:"community",text:"Star us on GitHub — github.com/kamer79"},
 ];
 
@@ -683,13 +688,51 @@ let newCatIcon=ICONS[0], newCatColor=COLORS[0];
 let chooserPending=null;
 let tickerItems=[];
 
+// ── CLEAN DATA ─────────────────────────────────────────────
+// Saved data and backup files are not trusted: ids go inside onclick="…" and colours inside style="…",
+// so only safe values are kept. Text is kept as it is, and made safe by esc() when it is shown.
+const isObj = x => !!x && typeof x==="object" && !Array.isArray(x);
+const safeId = id => (typeof id==="string"||typeof id==="number") && /^[\w-]{1,64}$/.test(String(id));
+const newId = () => Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const str = (v,fallback="") => typeof v==="string"||typeof v==="number" ? String(v) : fallback;
+function cleanList(list,cleanItem){
+  const used=new Set(), idMap=new Map();
+  const items=(Array.isArray(list)?list:[]).filter(isObj).map(x=>{
+    const id=safeId(x.id)&&!used.has(String(x.id)) ? String(x.id) : newId();
+    used.add(id);
+    if(!idMap.has(x.id)) idMap.set(x.id,id);
+    return {...x,...cleanItem(x),id};
+  });
+  return {items,idMap};
+}
+const cleanLabel = x => ({
+  label:str(x.label,"Unnamed"),
+  color:/^#[0-9a-f]{6}$/i.test(x.color)?x.color:"#6b7280",
+});
+function cleanData(d){
+  const cats =cleanList(d.categories,c=>({...cleanLabel(c),icon:str(c.icon,"◈").slice(0,16)}));
+  const stats=cleanList(d.statuses,cleanLabel);
+  const ref=(v,map)=>map.has(v)?map.get(v):(safeId(v)?String(v):"");
+  const projs=cleanList(d.projects,p=>({
+    title:str(p.title).trim()||"Untitled project",
+    category:ref(p.category,cats.idMap),
+    status:ref(p.status,stats.idMap),
+    notes:str(p.notes),
+    blueprint:str(p.blueprint),
+    tags:(Array.isArray(p.tags)?p.tags:[]).map(t=>str(t)).filter(Boolean),
+    tasks:cleanList(p.tasks,t=>({text:str(t.text),done:!!t.done})).items,
+  }));
+  return {projects:projs.items,categories:cats.items,statuses:stats.items};
+}
+
 // ── STORAGE ────────────────────────────────────────────────
 function load(){
   try{projects=JSON.parse(localStorage.getItem(SK_PROJECTS))||[];}catch{projects=[];}
   try{categories=JSON.parse(localStorage.getItem(SK_CATEGORIES))||null;}catch{categories=null;}
   try{statuses=JSON.parse(localStorage.getItem(SK_STATUSES))||null;}catch{statuses=null;}
-  if(!categories||!categories.length) categories=JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
-  if(!statuses||!statuses.length)     statuses=JSON.parse(JSON.stringify(DEFAULT_STATUSES));
+  ({projects,categories,statuses}=cleanData({projects,categories,statuses}));
+  if(!categories.length) categories=JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+  if(!statuses.length)   statuses=JSON.parse(JSON.stringify(DEFAULT_STATUSES));
   aiEngine     = localStorage.getItem(SK_AI_ENGINE)||"";
   claudeApiKey = localStorage.getItem(SK_CLAUDE_KEY)||"";
   geminiApiKey = localStorage.getItem(SK_GEMINI_KEY)||"";
@@ -706,11 +749,11 @@ function persist(){
 function migrateV1(){
   if(localStorage.getItem(SK_MIGRATED)) return;
   try{
-    const old = JSON.parse(localStorage.getItem(SK_IDEAS_LEGACY))||[];
+    const old = cleanData({projects:JSON.parse(localStorage.getItem(SK_IDEAS_LEGACY))}).projects;
     if(old.length && projects.length===0){
       projects = old.map(idea=>({
         ...idea,
-        blueprint: idea.aiExpansion||"",
+        blueprint: str(idea.aiExpansion),
         migratedFrom:"v1",
       }));
       persist();
@@ -768,13 +811,13 @@ function renderFilters(){
   categories.forEach(c=>{
     const n=projects.filter(p=>p.category===c.id).length;
     const on=activeCategory===c.id;
-    h+=`<button class="fpill" onclick="setCat('${c.id}')" style="${on?`border-color:${c.color};color:${c.color};background:${c.color}18`:""}">${c.icon} ${c.label} <span class="count-badge">${n}</span></button>`;
+    h+=`<button class="fpill" onclick="setCat('${c.id}')" style="${on?`border-color:${c.color};color:${c.color};background:${c.color}18`:""}">${esc(c.icon)} ${esc(c.label)} <span class="count-badge">${n}</span></button>`;
   });
   document.getElementById("cat-filters").innerHTML=h;
   let sh=`<button class="fpill ${activeStatus==="all"?"active":""}" onclick="setStat('all')">Any status</button>`;
   statuses.forEach(s=>{
     const on=activeStatus===s.id;
-    sh+=`<button class="fpill" onclick="setStat('${s.id}')" style="${on?`border-color:${s.color};color:${s.color};background:${s.color}18`:""}">${s.label}</button>`;
+    sh+=`<button class="fpill" onclick="setStat('${s.id}')" style="${on?`border-color:${s.color};color:${s.color};background:${s.color}18`:""}">${esc(s.label)}</button>`;
   });
   document.getElementById("status-filters").innerHTML=sh;
   document.getElementById("project-count").textContent=`${projects.length} project${projects.length!==1?"s":""}`;
@@ -800,14 +843,14 @@ function renderCards(){
     const cat =categories.find(c=>c.id===p.category)||{icon:"◈",color:"#6b7280",label:"?"};
     const stat=statuses.find(s=>s.id===p.status)||{color:"#6b7280",label:p.status};
     const notes=p.notes?(p.notes.length>90?p.notes.slice(0,90)+"…":p.notes):"";
-    const tags=(p.tags||[]).map(t=>`<span class="tag">#${t}</span>`).join("");
+    const tags=(p.tags||[]).map(t=>`<span class="tag">#${esc(t)}</span>`).join("");
     const hasBp = !!(p.blueprint);
     return `<div class="card" onclick="openEditModal('${p.id}')">
       <div class="card-accent" style="background:${cat.color}88"></div>
       <div class="card-body">
         <div class="card-meta">
-          <span class="cat-label" style="color:${cat.color}">${cat.icon} ${cat.label}</span>
-          <span class="status-pill" style="background:${stat.color}22;color:${stat.color}">${stat.label}</span>
+          <span class="cat-label" style="color:${cat.color}">${esc(cat.icon)} ${esc(cat.label)}</span>
+          <span class="status-pill" style="background:${stat.color}22;color:${stat.color}">${esc(stat.label)}</span>
         </div>
         <div class="card-title">${esc(p.title)}</div>
         ${notes?`<div class="card-notes">${esc(notes)}</div>`:""}
@@ -818,12 +861,12 @@ function renderCards(){
     </div>`;
   }).join("");
 }
-function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
 
 // ── MODAL ──────────────────────────────────────────────────
 function populateSelects(){
-  document.getElementById("f-category").innerHTML=categories.map(c=>`<option value="${c.id}">${c.icon} ${c.label}</option>`).join("");
-  document.getElementById("f-status").innerHTML=statuses.map(s=>`<option value="${s.id}">${s.label}</option>`).join("");
+  document.getElementById("f-category").innerHTML=categories.map(c=>`<option value="${c.id}">${esc(c.icon)} ${esc(c.label)}</option>`).join("");
+  document.getElementById("f-status").innerHTML=statuses.map(s=>`<option value="${s.id}">${esc(s.label)}</option>`).join("");
 }
 function openModal(){
   editingId=null; blueprintOutput="";
@@ -901,19 +944,21 @@ function importData(ev){
     try{
       const d=JSON.parse(r.result);
       if(!d||d.app!=="MakerMind"||!Array.isArray(d.projects)) throw new Error("This is not a MakerMind backup file.");
-      const replaceAll=confirm(`Backup has ${d.projects.length} project(s).\n\nOK = REPLACE everything on this device\nCancel = MERGE (add new projects, keep what you have)`);
+      const b=cleanData(d);
+      const skipped=d.projects.length-b.projects.length;
+      const replaceAll=confirm(`Backup has ${b.projects.length} project(s).\n\nOK = REPLACE everything on this device\nCancel = MERGE (add new projects, keep what you have)`);
       if(replaceAll){
-        projects=d.projects;
-        if(Array.isArray(d.categories)&&d.categories.length) categories=d.categories;
-        if(Array.isArray(d.statuses)&&d.statuses.length) statuses=d.statuses;
+        projects=b.projects;
+        if(b.categories.length) categories=b.categories;
+        if(b.statuses.length) statuses=b.statuses;
       } else {
         const have=new Set(projects.map(p=>p.id));
-        projects=[...projects,...d.projects.filter(p=>!have.has(p.id))];
-        (d.categories||[]).forEach(c=>{if(!categories.some(x=>x.id===c.id))categories.push(c);});
-        (d.statuses||[]).forEach(s=>{if(!statuses.some(x=>x.id===s.id))statuses.push(s);});
+        projects=[...projects,...b.projects.filter(p=>!have.has(p.id))];
+        b.categories.forEach(c=>{if(!categories.some(x=>x.id===c.id))categories.push(c);});
+        b.statuses.forEach(s=>{if(!statuses.some(x=>x.id===s.id))statuses.push(s);});
       }
       persist(); renderSettings(); renderFilters(); renderCards(); populateSelects();
-      showToast("Backup restored ✓");
+      showToast(skipped?`Backup restored, ${skipped} damaged project(s) skipped`:"Backup restored ✓");
     }catch(e){showToast("Import failed: "+e.message);}
   };
   r.readAsText(file);
@@ -940,7 +985,7 @@ function deleteCurrentProject(){
 
 // ── BLUEPRINT FORMAT ───────────────────────────────────────
 function formatBlueprint(text){
-  return text
+  return esc(text)   // AI answers are not trusted: make the text safe first, then add our own headings
     .replace(/^## (.+)$/gm, '<h2>$1</h2>')
     .replace(/\n/g, '<br>');
 }
@@ -1200,7 +1245,7 @@ function renderCatList(){
   el.innerHTML=categories.map((c,i)=>`
     <div class="settings-item">
       <div class="settings-item-row">
-        <div class="settings-item-icon" style="background:${c.color}22;">${c.icon}</div>
+        <div class="settings-item-icon" style="background:${c.color}22;">${esc(c.icon)}</div>
         <div class="settings-item-body"><div class="settings-item-name">${esc(c.label)}</div><div class="settings-item-meta">${projects.filter(p=>p.category===c.id).length} projects</div></div>
         <div class="settings-item-actions">
           <button class="btn-icon" onclick="toggleRenameRow('cat','${c.id}')">✎</button>
@@ -1298,7 +1343,7 @@ function renderTicker(){
   let html="";
   all.forEach((item,idx)=>{
     const cfg=TYPE_CONFIG[item.type]||TYPE_CONFIG.tip;
-    html+=`<span class="ticker-item" data-idx="${idx%tickerItems.length}" style="color:${cfg.color}"><span>${cfg.icon}</span><span>${item.text}</span></span><span class="ticker-sep">·····</span>`;
+    html+=`<span class="ticker-item" data-idx="${idx%tickerItems.length}" style="color:${cfg.color}"><span>${cfg.icon}</span><span>${esc(item.text)}</span></span><span class="ticker-sep">·····</span>`;
   });
   track.innerHTML=html;
   const dur=Math.max(40,Math.min(100,tickerItems.reduce((a,i)=>a+i.text.length,0)*0.35));
@@ -1341,7 +1386,7 @@ function showToast(msg){
 
 // ── GLOBAL ERROR HANDLER ───────────────────────────────────
 window.onerror=function(msg,src,line,col,err){
-  document.body.innerHTML='<div style="padding:40px;color:#e2e8f0;font-family:sans-serif;background:#0a0a0f;min-height:100vh;"><div style="font-size:24px;margin-bottom:16px;">⚠️ MakerMind</div><div style="color:#f59e0b;margin-bottom:12px;">Something went wrong loading the app.</div><div style="font-size:13px;color:#6b7280;margin-bottom:20px;">'+msg+'</div><button onclick="window.location.reload()" style="background:#f59e0b;color:#000;border:none;padding:12px 24px;border-radius:10px;font-size:14px;cursor:pointer;">Reload App</button></div>';
+  document.body.innerHTML='<div style="padding:40px;color:#e2e8f0;font-family:sans-serif;background:#0a0a0f;min-height:100vh;"><div style="font-size:24px;margin-bottom:16px;">⚠️ MakerMind</div><div style="color:#f59e0b;margin-bottom:12px;">Something went wrong loading the app.</div><div style="font-size:13px;color:#6b7280;margin-bottom:20px;">'+esc(msg)+'</div><button onclick="window.location.reload()" style="background:#f59e0b;color:#000;border:none;padding:12px 24px;border-radius:10px;font-size:14px;cursor:pointer;">Reload App</button></div>';
   return true;
 };
 

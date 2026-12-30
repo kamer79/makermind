@@ -1,17 +1,19 @@
-const CACHE   = "makermind-v2.0.0";
-const VERSION = "2.0.0";
+const CACHE   = "makermind-v2.0.1";
+const VERSION = "2.0.1";
+const TICKER  = "/makermind/ticker.json";
 const ASSETS  = [
   "/makermind/",
   "/makermind/index.html",
   "/makermind/manifest.json",
-  "/makermind/ticker.json",
+  TICKER,
   "/makermind/icons/icon-192.png",
   "/makermind/icons/icon-512.png"
 ];
 
 self.addEventListener("install", e => {
   e.waitUntil(
-    caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())
+    // "reload" skips the browser's own 10-minute copy, so an update never saves the old page again.
+    caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, {cache:"reload"})))).then(() => self.skipWaiting())
   );
 });
 
@@ -32,6 +34,19 @@ self.addEventListener("fetch", e => {
   const url = e.request.url;
   if(url.includes("anthropic.com")||url.includes("openrouter.ai")||url.includes("googleapis.com")||url.includes("pollinations.ai")||url.includes("fonts.")){
     e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+    return;
+  }
+  // The app asks for ticker.json?t=<time>. Always get the newest, and keep only one offline copy.
+  if(new URL(url).pathname === TICKER){
+    e.respondWith(
+      fetch(e.request).then(res => {
+        if(res.ok){
+          const clone = res.clone();
+          e.waitUntil(caches.open(CACHE).then(c => c.put(TICKER, clone)));
+        }
+        return res;
+      }).catch(() => caches.match(TICKER))
+    );
     return;
   }
   e.respondWith(
