@@ -1,7 +1,7 @@
 {
   "name": "MakerMind",
   "short_name": "MakerMind",
-  "description": "Your AI-powered project brain for makers and builders",
+  "description": "Turn any idea into a plan: builds, events, trips, shopping and more, with the AI you choose",
   "start_url": "/makermind/",
   "scope": "/makermind/",
   "display": "standalone",

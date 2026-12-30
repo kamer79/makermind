@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>MakerMind</title>
-  <meta name="description" content="AI Project Copilot for Makers and Builders" />
+  <meta name="description" content="Turn any idea into a plan" />
   <meta name="theme-color" content="#0a0a0f" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -13,9 +13,12 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icons/lnd-logo-192.png" />
   <link rel="apple-touch-icon" href="icons/lnd-logo-192.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:300 600;font-display:swap;src:url(fonts/dm-sans-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:300 600;font-display:swap;src:url(fonts/dm-sans-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Syne';font-style:normal;font-weight:700 800;font-display:swap;src:url(fonts/syne-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Syne';font-style:normal;font-weight:700 800;font-display:swap;src:url(fonts/syne-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+  </style>
   <style>
     *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
     :root {
@@ -197,7 +200,7 @@
     .btn-icon:hover { background:var(--border2); color:var(--text2); }
     .btn-icon.danger:hover { background:rgba(239,68,68,0.15); color:var(--red); }
     .rename-row { display:none; margin-top:10px; gap:8px; align-items:center; }
-    .rename-row.open { display:flex; }
+    .rename-row.open { display:flex; flex-wrap:wrap; }
     .rename-input { flex:1; background:var(--surface2); border:1px solid var(--amber); border-radius:9px; padding:8px 12px; color:var(--text); font-family:inherit; font-size:13px; outline:none; }
     .btn-rename-save { background:var(--amber); color:#0a0a0f; border:none; border-radius:9px; padding:8px 14px; font-size:12px; font-weight:700; cursor:pointer; font-family:inherit; white-space:nowrap; }
     .btn-rename-cancel { background:transparent; color:var(--text3); border:1px solid var(--border); border-radius:9px; padding:8px 12px; font-size:12px; cursor:pointer; font-family:inherit; }
@@ -232,6 +235,14 @@
     .api-key-status { font-size:11px; margin-top:8px; }
     .api-key-status.saved { color:var(--green); }
     .api-key-status.missing { color:var(--text3); }
+
+    /* FIRST-USE SETUP */
+    .use-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-bottom:14px; }
+    .use-option { background:var(--surface2); border:2px solid var(--border); border-radius:12px; padding:12px; cursor:pointer; text-align:start; font-family:inherit; color:var(--text); font-size:13px; font-weight:600; line-height:1.35; }
+    .use-option small { display:block; font-size:11px; font-weight:400; color:var(--text3); margin-top:3px; }
+    .use-option span { font-size:20px; display:block; margin-bottom:4px; }
+    .use-option.selected { border-color:var(--amber); background:rgba(245,158,11,0.07); }
+    .wiz-dots { font-size:11px; color:var(--amber); font-weight:600; letter-spacing:0.08em; margin-bottom:6px; }
 
     /* UPDATE MODAL */
     .update-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.75); backdrop-filter:blur(6px); z-index:500; display:flex; align-items:flex-end; justify-content:center; opacity:0; pointer-events:none; transition:opacity 0.25s; }
@@ -333,6 +344,12 @@
     <div class="settings-sub">Customise your MakerMind experience</div>
 
     <div class="settings-section">
+      <div class="settings-section-title">What You Plan</div>
+      <div class="section-hint">Add categories for events, travel, shopping and more. Your projects stay as they are.</div>
+      <button class="btn-milestones" style="margin-top:0;" onclick="openWizard()">🧭 Open the setup again</button>
+    </div>
+
+    <div class="settings-section">
       <div class="settings-section-title">AI Engine</div>
       <div class="section-hint">Choose how MakerMind generates project blueprints. Switch anytime.</div>
       <div class="ai-engine-card" id="ai-engine-card">
@@ -390,11 +407,12 @@
 
     <div class="settings-section">
       <div class="settings-section-title">Categories</div>
-      <div class="section-hint">Tap ✎ to rename inline. Reorder with ↑↓.</div>
+      <div class="section-hint">Tap ✎ to change the name or the kind of plan. Reorder with ↑↓.</div>
       <div id="cat-list"></div>
       <div class="inline-edit">
         <div class="inline-edit-label">Add Category</div>
         <div class="form-group"><label class="form-label">Name</label><input class="form-input" id="new-cat-name" placeholder="e.g. Robotics, Audio…" /></div>
+        <div class="form-group"><label class="form-label">Kind of plan</label><select class="form-input" id="new-cat-use"></select></div>
         <div class="form-group"><label class="form-label">Icon</label><div class="icon-picker-grid" id="icon-picker"></div></div>
         <div class="form-group"><label class="form-label">Colour</label><div class="color-picker-grid" id="color-picker"></div></div>
         <button class="btn-add" onclick="addCategory()" style="width:100%;margin-top:4px;">+ Add Category</button>
@@ -430,10 +448,10 @@
     <div class="about-hero">
       <div class="about-logo-wrap"><img src="icons/lnd-logo-192.png" width="80" height="80" alt="Lab Next Door" style="border-radius:18px;" /></div>
       <div class="about-app-name">MakerMind</div>
-      <div class="about-app-tag">AI Project Copilot for Makers &amp; Builders</div>
+      <div class="about-app-tag">Turn any idea into a plan</div>
       <div class="about-motto">Build. Break. Learn.</div>
       <div class="about-version-wrap">
-        <span class="about-version">v2.3.0 · PWA</span>
+        <span class="about-version">v2.4.0 · PWA</span>
         <button onclick="checkForUpdate()" style="background:transparent;color:var(--amber);border:1px solid rgba(245,158,11,0.3);border-radius:20px;padding:5px 14px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;">↻ Check for Update</button>
       </div>
     </div>
@@ -443,8 +461,15 @@
         <div class="about-card">
           <div style="padding:14px 16px;border-bottom:1px solid var(--border);">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span style="font-size:13px;font-weight:700;color:var(--amber);">v2.4.0</span>
+              <span style="font-size:10px;color:var(--text3);">2026-12-31</span>
+            </div>
+            <div style="font-size:12px;color:var(--text2);">🧭 Plan anything: events, travel, shopping, home and learning, each with its own blueprint</div>
+          </div>
+          <div style="padding:14px 16px;border-bottom:1px solid var(--border);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
               <span style="font-size:13px;font-weight:700;color:var(--amber);">v2.3.0</span>
-              <span style="font-size:10px;color:var(--text3);">2026-12-30</span>
+              <span style="font-size:10px;color:var(--text3);">2026-12-31</span>
             </div>
             <div style="font-size:12px;color:var(--text2);">🔎 Investigate inside MakerMind, ask your own question, and keep the answers in the project</div>
           </div>
@@ -571,7 +596,7 @@
       </div>
     </div>
     <div class="form-row">
-      <div class="form-group"><label class="form-label">Category</label><select class="form-input" id="f-category"></select></div>
+      <div class="form-group"><label class="form-label">Category</label><select class="form-input" id="f-category" onchange="showUseHints()"></select></div>
       <div class="form-group"><label class="form-label">Status</label><select class="form-input" id="f-status"></select></div>
     </div>
     <div class="form-group">
@@ -671,6 +696,21 @@
   </div>
 </div>
 
+<!-- FIRST-USE SETUP -->
+<div class="overlay" id="wizard-overlay">
+  <div class="chooser-modal">
+    <div class="modal-handle"></div>
+    <div class="wiz-dots" id="wiz-dots"></div>
+    <div class="chooser-title" id="wiz-title"></div>
+    <div class="chooser-sub" id="wiz-sub"></div>
+    <div class="use-grid" id="wiz-body"></div>
+    <div style="display:flex;gap:9px;">
+      <button class="btn-ghost" onclick="wizardNext(true)">Skip</button>
+      <button class="btn-primary" id="wiz-next" onclick="wizardNext()" style="flex:1;"></button>
+    </div>
+  </div>
+</div>
+
 <!-- SHARE WITH AN AI APP -->
 <div class="overlay" id="share-overlay" onclick="if(event.target===this)closeShare()">
   <div class="chooser-modal">
@@ -681,7 +721,7 @@
     <input class="form-input" id="share-own" dir="auto" placeholder="Type your question…" oninput="document.getElementById('share-text').value=shareText()" style="display:none;margin-bottom:12px;" />
     <label class="form-label" for="share-text">This text will be sent. You can change it.</label>
     <textarea class="form-input" id="share-text" dir="auto" style="min-height:150px;font-size:12px;unicode-bidi:plaintext;"></textarea>
-    <div class="api-key-notice" style="margin:10px 0 14px;">The AI company you use will see this text. Remove anything private first. Your API keys are never part of it.<br>AI answers can be wrong: check prices, part numbers and anything with mains electricity yourself.</div>
+    <div class="api-key-notice" style="margin:10px 0 14px;">The AI company you use will see this text. Remove anything private first. Your API keys are never part of it.<br>AI answers can be wrong: check prices, dates and anything about safety yourself.</div>
     <div class="bp-error" id="share-error" style="display:none;margin:0 0 12px;"></div>
     <div style="display:flex;gap:9px;">
       <button class="btn-ghost" onclick="copyShare()">Copy</button>
@@ -734,7 +774,7 @@
 
 <script>
 // ── CONSTANTS ──────────────────────────────────────────────
-const APP_VERSION    = "2.3.0";
+const APP_VERSION    = "2.4.0";
 const SK_PROJECTS    = "mm-projects-v2";   // new key
 const SK_IDEAS_LEGACY= "mm-ideas-v1";      // old key for migration
 const SK_CATEGORIES  = "mm-categories-v1";
@@ -745,20 +785,85 @@ const SK_GEMINI_KEY  = "mm-gemini-key";
 const SK_GROQ_KEY    = "mm-groq-key";
 const SK_MIGRATED    = "mm-migrated-v2";
 const SK_TICKER      = "mm-ticker-v1";
+const SK_WIZARD      = "mm-wizard-done";
+const SK_USES        = "mm-uses";
 const SK_VOICE_LANG  = "mm-voice-lang";
 const SK_LAST_BACKUP = "mm-last-backup";
 const SK_BACKUP_SNOOZE="mm-backup-snooze";
 
-const ICONS  = ["◈","⚙","⌂","◎","✦","⬡","⬢","△","▽","◻","◉","⊕","⊗","⊞","✿","❋","⌘","⏣","⌬","⬟","♾","⚡","🔧","💡","📦","🧪","🖥","📡","🔬","🌱","🛠","📐"];
+const ICONS  = ["◈","⚙","⌂","◎","✦","⬡","⬢","△","▽","◻","◉","⊕","⊗","⊞","✿","❋","⌘","⏣","⌬","⬟","♾","⚡","🔧","💡","📦","🧪","🖥","📡","🔬","🌱","🛠","📐","✈","🎉","🛒","🏠","📚","🎁","🍽","🚗"];
 const COLORS = ["#f59e0b","#3b82f6","#10b981","#ec4899","#8b5cf6","#ef4444","#06b6d4","#f97316","#84cc16","#e879f9","#fb7185","#34d399","#60a5fa","#a78bfa","#fbbf24","#94a3b8"];
 
-const DEFAULT_CATEGORIES = [
-  {id:"homelab",  label:"Homelab",        icon:"🖥", color:"#3b82f6"},
-  {id:"smarthome",label:"Smart Home",     icon:"⌂",  color:"#10b981"},
-  {id:"esp32",    label:"ESP32",          icon:"⚙",  color:"#f59e0b"},
-  {id:"printing", label:"3D Printing",    icon:"🖨",  color:"#8b5cf6"},
-  {id:"electronics",label:"Electronics", icon:"⚡",  color:"#ec4899"},
-];
+// What people plan. Every category belongs to one of these, and it decides the blueprint, the questions and the examples.
+// "sections" sit between SUMMARY and MILESTONES in the blueprint.
+const USES = {
+  make: {label:"Making and electronics", hint:"Homelab, ESP32, 3D printing", icon:"🔧",
+    who:"makers, engineers and homelab builders",
+    cats:[["homelab","Homelab","🖥","#3b82f6"],["smarthome","Smart Home","⌂","#10b981"],["esp32","ESP32","⚙","#f59e0b"],["printing","3D Printing","🖨","#8b5cf6"],["electronics","Electronics","⚡","#ec4899"]],
+    sections:[["🔧 HARDWARE","Key components, sensors, boards and modules needed"],["💻 SOFTWARE","Software, firmware, platforms and libraries needed"],["⚠️ RISKS","3-4 possible problems to watch out for"]],
+    examples:["What are you building?","What problem does this solve? Any constraints…","e.g. esp32, mqtt, home-assistant","Order ESP32"],
+    all:"Is it realistic, what already exists that is similar, which parts and software fit best, what could go wrong, and what should I do first?",
+    asks:[["parts","Parts and prices","Find the parts I need for this project, with a cheaper choice for each one. Give rough prices, say for which country and how old they are, and remind me to check them."],
+          ["risks","What could go wrong?","What could go wrong with this project? Look at safety, electricity, parts that do not work together, and software limits. Tell me how to avoid each problem."],
+          ["cheap","Simpler or cheaper","How can I build this in a simpler or cheaper way? Compare two or three options and tell me which one you would choose."]]},
+  event: {label:"Events", hint:"Family, party, work", icon:"🎉",
+    who:"people who organise events",
+    cats:[["ev_family","Family","👪","#ec4899"],["ev_party","Party","🎉","#f59e0b"],["ev_work","Work Event","💼","#3b82f6"]],
+    sections:[["👥 GUESTS","Who to invite, how many, and what they need"],["📍 PLACE","What the place must have, and which kinds of places fit"],["💰 BUDGET","The main costs, and where to save"],["🕒 TIMELINE","What to do weeks before, days before and on the day"]],
+    examples:["What are you organising?","Who is it for, when, how many people, what budget…","e.g. birthday, outdoor","Book the place"],
+    all:"Is the plan realistic, what do similar events do well, what am I missing, what could go wrong, and what should I do first?",
+    asks:[["forgot","What did I forget?","Look at this event plan and tell me what I forgot. Think about guests, food, place, transport, equipment, weather and permission from the place."],
+          ["budget","Costs and savings","List the likely costs of this event as rough amounts, say for which country, and show me where I can spend less without the guests noticing."],
+          ["day","Plan for the day","Write an hour-by-hour plan for the day of the event, with who does what and a backup plan for the likely problems."]]},
+  travel: {label:"Travel", hint:"Trips, weekends", icon:"✈",
+    who:"travellers",
+    cats:[["tr_trip","Trips","✈","#06b6d4"],["tr_weekend","Weekend","🚗","#10b981"]],
+    sections:[["🗺 ROUTE","Places and a rough plan for each day"],["🎫 BOOKINGS","What to book, and how early"],["💰 BUDGET","The main costs, and where to save"],["🎒 PACKING","What to take for this place and season"]],
+    examples:["Where do you want to go?","When, how long, with whom, what do you like, what budget…","e.g. aswan, winter, kids","Book the train"],
+    all:"Is the plan realistic for the time and budget, what is worth seeing, what do travellers often get wrong there, and what should I do first?",
+    asks:[["check","Check before I go","What should I check before this trip? Think about documents, visa, weather, health, money, phone and safety. Tell me which official source to check for each one, because rules change."],
+          ["days","Day-by-day plan","Write a day-by-day plan for this trip with realistic travel times and some free time. Mark what must be booked early."],
+          ["cheap","Cheaper way","How can I do this trip for less? Compare two or three options for transport, stay and dates, and tell me which one you would choose."]]},
+  shop: {label:"Shopping", hint:"Compare and buy", icon:"🛒",
+    who:"careful buyers",
+    cats:[["sh_buy","To Buy","🛒","#f97316"],["sh_compare","Compare","⚖","#8b5cf6"]],
+    sections:[["🎯 NEEDS","What it must do, and what is only nice to have"],["🔍 OPTIONS","2-4 types or models to compare, with good and bad points"],["💰 BUDGET","A sensible price range, and extra costs that are easy to miss"],["🏬 WHERE TO BUY","Kinds of shops, and what to check about warranty and returns"]],
+    examples:["What do you want to buy?","What for, what matters most, what budget…","e.g. laptop, gift","Compare two models"],
+    all:"What should I look for, which options fit my needs, what do buyers often regret, and what should I do first?",
+    asks:[["value","Which is better value?","Compare the best options for this purchase and tell me which one is better value for my needs, and why. Say how old your information is, because models and prices change."],
+          ["regret","What do buyers regret?","What do people often regret after buying this? Tell me the common faults, the hidden costs and what to test before I pay."],
+          ["cheap","Cheaper way","How can I get this for less? Think about used or refurbished, an older model, waiting for sales, or something different that does the same job."]]},
+  home: {label:"Home and repairs", hint:"Repairs, decoration", icon:"🏠",
+    who:"people who improve or repair their home",
+    cats:[["ho_repair","Repairs","🛠","#ef4444"],["ho_deco","Decoration","🏠","#84cc16"]],
+    sections:[["🧱 MATERIALS","What to buy, with rough amounts"],["🧰 TOOLS","Tools needed, and which ones can be borrowed"],["📐 STEPS","The work in the right order"],["⚠️ SAFETY","Dangers, and which work needs a professional"]],
+    examples:["What do you want to fix or change?","Which room, the size, what is wrong, what budget…","e.g. bathroom, paint","Measure the wall"],
+    all:"Is it realistic, what is the best way to do it, what could be hidden behind the problem, what could go wrong, and what should I do first?",
+    asks:[["diy","Do it myself or call someone?","Should I do this work myself or call a professional? Be careful with electricity, gas, water and walls that hold weight. Tell me which parts I can do safely."],
+          ["cost","Materials and costs","List the materials with rough amounts and prices, say for which country, and give a cheaper choice where it makes sense. Remind me to check the prices."],
+          ["risks","What could go wrong?","What could go wrong with this work? Tell me the common mistakes, how to avoid each one, and the signs that I must stop."]]},
+  learn: {label:"Learning", hint:"Courses, skills", icon:"📚",
+    who:"people who are learning something new",
+    cats:[["le_course","Courses","📚","#3b82f6"],["le_skill","Skills","🎯","#f59e0b"]],
+    sections:[["🎯 GOAL","What I will be able to do at the end"],["🧩 TOPICS","What to learn, in the right order"],["📅 WEEKLY PLAN","A realistic plan for each week"],["✍️ PRACTICE","Exercises or small projects"]],
+    examples:["What do you want to learn?","Why, what you know already, hours per week…","e.g. spanish, guitar","Finish lesson 1"],
+    all:"Is the goal realistic, what is the best way to learn it, where do beginners get stuck, and what should I do first?",
+    asks:[["order","Best order to learn it","What is the best order to learn this for someone with my goal? Tell me what to skip at the start."],
+          ["stuck","Where do people get stuck?","Where do beginners usually get stuck or give up with this? Tell me how to avoid each problem."],
+          ["test","Test me","Give me 8 questions, from easy to hard, that show how much I already know about this. Put the answers at the end."]]},
+  other: {label:"Something else", hint:"Any other plan", icon:"◈",
+    who:"people who want to turn an idea into a plan",
+    cats:[["ge_general","General","◈","#94a3b8"]],
+    sections:[["🎯 GOAL","What the result should look like"],["📦 NEEDS","People, things and information needed"],["💰 BUDGET","The main costs, and where to save"],["⚠️ RISKS","3-4 possible problems to watch out for"]],
+    examples:["What is your idea?","What do you want to reach? Any limits…","e.g. family, 2027","Make the first call"],
+    all:"Is it realistic, what have others done that is similar, what am I missing, what could go wrong, and what should I do first?",
+    asks:[["risks","What could go wrong?","What could go wrong with this plan? Tell me how to avoid each problem."],
+          ["forgot","What did I forget?","Look at this plan and tell me what I forgot."],
+          ["cheap","Simpler or cheaper","How can I do this in a simpler or cheaper way? Compare two or three options and tell me which one you would choose."]]},
+};
+const isUse = u => Object.prototype.hasOwnProperty.call(USES,u);
+const useCategories = uses => uses.flatMap(u=>USES[u].cats.map(([id,label,icon,color])=>({id,label,icon,color,use:u})));
+const DEFAULT_CATEGORIES = useCategories(["make"]);
 const DEFAULT_STATUSES = [
   {id:"idea",       label:"Idea",        color:"#6b7280"},
   {id:"planning",   label:"Planning",    color:"#f59e0b"},
@@ -768,6 +873,13 @@ const DEFAULT_STATUSES = [
 ];
 
 const VERSION_NOTES = {
+  "2.4.0": [
+    "Plan anything: events, travel, shopping, home repairs, learning and more",
+    "A short setup asks what you want to plan (open it again in Settings)",
+    "Each kind of plan gets its own blueprint and questions",
+    "Blueprints are written in the language of your idea",
+    "Opens even when the internet is slow"
+  ],
   "2.3.0": [
     "Investigate an idea inside MakerMind; the answers are saved in the project",
     "Ask your own question",
@@ -826,10 +938,10 @@ const TYPE_CONFIG = {
 const FALLBACK_TICKER = [
   {type:"motto",   text:"Build. Break. Learn."},
   {type:"feature", text:"Generate a full Project Blueprint with one tap"},
-  {type:"use",     text:"Built for Homelab · ESP32 · Smart Home · Electronics · 3D Printing"},
+  {type:"use",     text:"Plan a build, a trip, an event, a purchase or a course"},
   {type:"ai",      text:"4 AI engines — Pollinations is free, no key needed"},
   {type:"tip",     text:"Use voice input to capture project ideas hands-free"},
-  {type:"version", text:"MakerMind v2.3.0 — investigate an idea and keep the answers"},
+  {type:"version", text:"MakerMind v2.4.0 — plan events, trips, shopping and more"},
   {type:"community",text:"Star us on GitHub — github.com/kamer79"},
 ];
 
@@ -850,6 +962,7 @@ let chooserPending=null, chooserThen=null;
 let tickerItems=[];
 
 // ── CLEAN DATA ─────────────────────────────────────────────
+// Categories from before 2.4.0 have no "use". The app was only for makers then, so they get "make".
 // Saved data and backup files are not trusted: ids go inside onclick="…" and colours inside style="…",
 // so only safe values are kept. Text is kept as it is, and made safe by esc() when it is shown.
 const isObj = x => !!x && typeof x==="object" && !Array.isArray(x);
@@ -871,7 +984,7 @@ const cleanLabel = x => ({
   color:/^#[0-9a-f]{6}$/i.test(x.color)?x.color:"#6b7280",
 });
 function cleanData(d){
-  const cats =cleanList(d.categories,c=>({...cleanLabel(c),icon:str(c.icon,"◈").slice(0,16)}));
+  const cats =cleanList(d.categories,c=>({...cleanLabel(c),icon:str(c.icon,"◈").slice(0,16),use:typeof c.use==="string"&&isUse(c.use)?c.use:"make"}));
   const stats=cleanList(d.statuses,cleanLabel);
   const ref=(v,map)=>map.has(v)?map.get(v):(safeId(v)?String(v):"");
   const projs=cleanList(d.projects,p=>({
@@ -936,7 +1049,7 @@ function migrateV1(){
 const isOpen = id => document.getElementById(id).classList.contains("open");
 function openDepth(){
   return (document.getElementById("v-home").classList.contains("active")?0:1)
-    + ["overlay","chooser-overlay","share-overlay","import-overlay","unsaved-overlay"].filter(isOpen).length;
+    + ["overlay","chooser-overlay","share-overlay","import-overlay","unsaved-overlay"].filter(isOpen).length + wizStep;   // the setup has one step back per page
 }
 function syncBack(){
   if(backMoving) return;                      // a step back is still running; this is called again when it ends
@@ -947,7 +1060,8 @@ function syncBack(){
 window.addEventListener("popstate",e=>{
   backDepth=e.state?.mmDepth||0;
   if(!backMoving&&openDepth()>backDepth){     // the user pressed Back: close what is on top
-    if(isOpen("unsaved-overlay")) closeUnsaved();
+    if(wizStep) wizardBack();
+    else if(isOpen("unsaved-overlay")) closeUnsaved();
     else if(isOpen("import-overlay")) closeImport();
     else if(isOpen("share-overlay")) closeShare();
     else if(isOpen("chooser-overlay")) closeChooser();
@@ -1074,6 +1188,16 @@ function populateSelects(){
   stat.innerHTML=statuses.map(s=>`<option value="${s.id}">${esc(s.label)}</option>`).join("");
   cat.value=keep[0]; stat.value=keep[1];
 }
+// Free AI engines often ignore "use the language of the idea", so Arabic is asked for by name.
+const answerLanguage=text=>{
+  const ar=(text.match(/[\u0600-\u06FF]/g)||[]).length, latin=(text.match(/[a-z]/gi)||[]).length;
+  return ar>latin?"Arabic":"";
+};
+function currentUse(){return USES[categories.find(c=>c.id===document.getElementById("f-category").value)?.use||"other"];}
+function showUseHints(){
+  const e=currentUse().examples;
+  [["f-title",e[0]],["f-notes",e[1]],["f-tags",e[2]],["new-task-input",`Add a task… (e.g. ${e[3]})`]].forEach(([id,t])=>{document.getElementById(id).placeholder=t;});
+}
 function resetModalParts(){
   modalParked=false;
   document.getElementById("new-task-input").value="";
@@ -1092,7 +1216,7 @@ function openModal(){
   document.getElementById("delete-btn").style.display="none";
   document.getElementById("save-btn").textContent="Save Project";
   currentTasks=[]; currentResearch=[]; renderTasks(); renderResearch();
-  updateBlueprintButton(); showMilestones(); formAtOpen=formState();
+  updateBlueprintButton(); showMilestones(); showUseHints(); formAtOpen=formState();
   document.getElementById("overlay").classList.add("open"); syncBack();
   setTimeout(()=>document.getElementById("f-title").focus(),300);
 }
@@ -1113,7 +1237,7 @@ function openEditModal(id){
   document.getElementById("delete-btn").style.display="block";
   document.getElementById("save-btn").textContent="Update";
   currentTasks=JSON.parse(JSON.stringify(p.tasks||[])); currentResearch=(p.research||[]).slice(); renderTasks(); renderResearch();
-  updateBlueprintButton(); showMilestones(); formAtOpen=formState();
+  updateBlueprintButton(); showMilestones(); showUseHints(); formAtOpen=formState();
   document.getElementById("overlay").classList.add("open"); syncBack();
 }
 function closeModal(){document.getElementById("overlay").classList.remove("open");cancelVoice();modalCtx=null;modalParked=false;syncBack();}
@@ -1306,26 +1430,20 @@ async function generateBlueprint(){
   document.getElementById("blueprint-btn").disabled=true;
   document.getElementById("blueprint-btn").textContent="Generating…";
 
-  const prompt=`You are an AI project copilot for makers, engineers, and homelab builders.
+  const use=currentUse(), lang=answerLanguage(title+" "+notes);
+  const prompt=`You are a practical planning assistant for ${use.who}.
 
-Generate a structured Project Blueprint for:
+Write a structured plan for:
 Project: "${title}"
 Category: ${cat?.label||"General"}
 ${notes?"Context: "+notes:""}
 
-Format your response EXACTLY like this (use these exact headers):
+Format your response EXACTLY like this (use these exact headers, in English):
 
 ## 📋 SUMMARY
-2-3 sentence overview of what this project does and why.
+2-3 sentences: what this is and why.
 
-## 🔧 HARDWARE
-- List key hardware components, sensors, microcontrollers, modules needed
-
-## 💻 SOFTWARE
-- List software, firmware, platforms, libraries, integrations needed
-
-## ⚠️ RISKS
-- List 3-4 potential challenges or blockers to watch out for
+${use.sections.map(([h,what])=>`## ${h}\n- ${what}`).join("\n\n")}
 
 ## 🏁 MILESTONES
 - Phase 1: [description]
@@ -1333,9 +1451,9 @@ Format your response EXACTLY like this (use these exact headers):
 - Phase 3: [description]
 
 ## ✅ FIRST STEP
-One specific, concrete action to take today to start this project.
+One specific, concrete action to take today.
 
-Be practical and specific to makers/homelab/IoT context. Keep each section concise.`;
+${lang?`IMPORTANT: write everything under the headers in ${lang}. Only the headers stay in English.`:"Write everything under the headers in the language of the project name and context."} Be practical and specific. Keep each section short. Do not invent prices, dates or rules; say when something must be checked.`;
 
   const ctx=modalCtx;
   let answer="", error="";
@@ -1366,21 +1484,20 @@ Be practical and specific to makers/homelab/IoT context. Keep each section conci
 }
 
 // ── SHARE WITH AN AI APP ───────────────────────────────────
-const SHARE_ASKS=[
-  {id:"all",   label:"Everything",          ask:"Investigate this project idea in depth. Is it realistic, what already exists that is similar, which parts and software fit best, what could go wrong, and what should I do first?"},
-  {id:"parts", label:"Parts and prices",    ask:"Find the parts I need for this project, with a cheaper choice for each one. Give rough prices, say for which country and how old they are, and remind me to check them."},
-  {id:"risks", label:"What could go wrong?",ask:"What could go wrong with this project? Look at safety, electricity, parts that do not work together, and software limits. Tell me how to avoid each problem."},
-  {id:"cheap", label:"Simpler or cheaper",  ask:"How can I build this in a simpler or cheaper way? Compare two or three options and tell me which one you would choose."},
-  {id:"own",   label:"My own question",     ask:""},
-];
+// The questions depend on the kind of plan. "Everything" and "My own question" are always there.
+function shareAsks(){
+  const u=currentUse();
+  return [{id:"all",label:"Everything",ask:"Investigate this idea in depth. "+u.all}, ...u.asks.map(([id,label,ask])=>({id,label,ask})), {id:"own",label:"My own question",ask:""}];
+}
 let shareAsk="all";
 // Uses what is on the screen now, so it also works before the project is saved.
 function shareText(){
   const val=id=>document.getElementById(id).value.trim();
   const cat=categories.find(c=>c.id===val("f-category")), stat=statuses.find(x=>x.id===val("f-status"));
+  const lang=answerLanguage([val("f-title"),val("f-notes"),shareAsk==="own"?document.getElementById("share-own").value:""].join(" "));
   const parts=[
-    shareAsk==="own"?(document.getElementById("share-own").value.trim()||"(your question)"):SHARE_ASKS.find(a=>a.id===shareAsk).ask,
-    "Say clearly when you are not sure. Give a link or a part number only if you really know it, never make one up. Use short sections and no tables. Answer in the language of my project description.",
+    shareAsk==="own"?(document.getElementById("share-own").value.trim()||"(your question)"):shareAsks().find(a=>a.id===shareAsk).ask,
+    "Say clearly when you are not sure. Give a link or a part number only if you really know it, never make one up. Use short sections and no tables. "+(lang?`IMPORTANT: write the whole answer in ${lang}.`:"Answer in the language of my project description."),
     `PROJECT: ${val("f-title")}`+(cat?`\nCategory: ${cat.label}`:"")+(stat?`\nStatus: ${stat.label}`:"")+(val("f-tags")?`\nTags: ${val("f-tags")}`:""),
   ];
   if(val("f-notes")) parts.push("DESCRIPTION:\n"+val("f-notes"));
@@ -1399,7 +1516,7 @@ function openShare(){
 }
 function pickShareAsk(id){
   shareAsk=id;
-  document.getElementById("share-asks").innerHTML=SHARE_ASKS.map(a=>`<button class="fpill ${a.id===id?"active":""}" onclick="pickShareAsk('${a.id}')">${a.label}</button>`).join("");
+  document.getElementById("share-asks").innerHTML=shareAsks().map(a=>`<button class="fpill ${a.id===id?"active":""}" onclick="pickShareAsk('${a.id}')">${a.label}</button>`).join("");
   document.getElementById("share-own").style.display=id==="own"?"block":"none";
   document.getElementById("share-text").value=shareText();
   if(id==="own") document.getElementById("share-own").focus();
@@ -1451,7 +1568,7 @@ async function askHere(){
   if(!ctx||ctx.asking||ownQuestionMissing()) return;
   if(!aiEngine){ openChooser(askHere); return; }
   if(engineNeedsKey()){ closeShare(); goAddKey(); return; }
-  const ask=shareAsk==="own"?document.getElementById("share-own").value.trim():SHARE_ASKS.find(a=>a.id===shareAsk).label;
+  const ask=shareAsk==="own"?document.getElementById("share-own").value.trim():shareAsks().find(a=>a.id===shareAsk).label;
   const engine=ENGINE_NAMES[aiEngine];
   ctx.asking=true; showAsking(); showShareError("");
   let text="", error="";
@@ -1641,7 +1758,7 @@ function cancelVoice(){
 }
 
 // ── SETTINGS ───────────────────────────────────────────────
-function renderSettings(){document.getElementById("voice-lang").value=voiceLang();renderEngineUI();renderCatList();renderStatusList();renderIconPicker();renderColorPicker();}
+function renderSettings(){document.getElementById("new-cat-use").innerHTML=useOptions(savedUses()[0]);document.getElementById("voice-lang").value=voiceLang();renderEngineUI();renderCatList();renderStatusList();renderIconPicker();renderColorPicker();}
 function renderEngineUI(){
   ["pollinations","groq","gemini","claude"].forEach(e=>{
     const row=document.getElementById("engine-row-"+e);
@@ -1688,7 +1805,73 @@ function saveApiKey(){
   showToast("Key saved on this device ✓");
 }
 
+// ── FIRST-USE SETUP ────────────────────────────────────────
+let wizStep=0, wizUses=new Set(), wizLang="", wizEngine="";
+function savedUses(){
+  try{ const u=JSON.parse(localStorage.getItem(SK_USES)).filter(isUse); if(u.length) return u; }catch{}
+  return ["make"];
+}
+function openWizard(first=false){
+  // From Settings: show what is used now. First time: nothing is chosen yet.
+  wizUses=new Set(first?[]:categories.map(c=>c.use));
+  wizLang=localStorage.getItem(SK_VOICE_LANG)||(/^ar/i.test(navigator.language)?"ar-EG":"en-US");
+  wizEngine=aiEngine||"pollinations";
+  wizStep=1; renderWizard();
+  document.getElementById("wizard-overlay").classList.add("open"); syncBack();
+}
+function renderWizard(){
+  const opt=(on,click,icon,label,hint)=>`<button class="use-option ${on?"selected":""}" aria-pressed="${on}" onclick="${click}"><span>${icon}</span>${label}<small>${hint}</small></button>`;
+  const set=(id,t)=>{document.getElementById(id).textContent=t;};
+  set("wiz-dots",`STEP ${wizStep} OF 3`); set("wiz-next",wizStep===3?"Start →":"Next →");
+  let body="";
+  if(wizStep===1){
+    set("wiz-title","What do you want to plan?"); set("wiz-sub","Pick one or more. Each one gets its own kind of plan. You can change this later in Settings.");
+    body=Object.entries(USES).map(([k,u])=>opt(wizUses.has(k),`wizardUse('${k}')`,u.icon,u.label,u.hint)).join("");
+  } else if(wizStep===2){
+    set("wiz-title","Which language do you speak?"); set("wiz-sub","For the 🎙 button, when you say your idea instead of typing it.");
+    body=opt(wizLang==="en-US","wizLang='en-US';renderWizard()","🎙","English","Voice input in English")+opt(wizLang==="ar-EG","wizLang='ar-EG';renderWizard()","🎙","العربية","الإدخال الصوتي بالعربية");
+  } else {
+    set("wiz-title","Which AI should help you?"); set("wiz-sub","It writes the plan and answers your questions. It sees the text of the project you ask about.");
+    body=[["pollinations","🆓","Pollinations","Free, no account. About one answer every 45 seconds"],["groq","🔀","OpenRouter","Free key needed"],["gemini","💎","Google Gemini","Free key needed"],["claude","🧠","Claude","Paid key needed"]].map(([k,i,l,h])=>opt(wizEngine===k,`wizEngine='${k}';renderWizard()`,i,l,h)).join("");
+  }
+  document.getElementById("wiz-body").innerHTML=body;
+}
+function wizardUse(k){wizUses.has(k)?wizUses.delete(k):wizUses.add(k);renderWizard();}
+// Unchanged built-in categories are swapped only while there are no projects.
+// Otherwise categories are only added, and only for kinds of plan the user does not have yet, so deleted ones stay deleted.
+function applyUses(uses){
+  const builtIn=useCategories(Object.keys(USES)), chosen=useCategories(uses);
+  const same=(a,b)=>["id","label","icon","color","use"].every(k=>a[k]===b[k]);
+  const untouched=!projects.length&&categories.every(c=>builtIn.some(b=>same(b,c)));
+  const before=categories;
+  categories=untouched?chosen:[...categories,...chosen.filter(c=>!categories.some(x=>x.use===c.use||x.id===c.id))];
+  if(!persist()){ categories=before; return; }
+  localStorage.setItem(SK_USES,JSON.stringify(uses));
+}
+function wizardNext(skip=false){
+  if(!skip){
+    if(wizStep===1){
+      if(!wizUses.size){showToast("Pick at least one, or tap Skip");return;}
+      applyUses(Object.keys(USES).filter(u=>wizUses.has(u)));
+    }
+    if(wizStep===2) localStorage.setItem(SK_VOICE_LANG,wizLang);
+    if(wizStep===3){ aiEngine=wizEngine; localStorage.setItem(SK_AI_ENGINE,aiEngine); updateBlueprintButton(); }
+  }
+  if(wizStep<3){ wizStep++; renderWizard(); syncBack(); return; }
+  closeWizard();
+  if(!skip&&engineNeedsKey()){ switchView("settings"); document.getElementById("api-key-section").scrollIntoView({block:"center"}); showToast("Add your API key here"); }
+  else { switchView("home"); showToast(projects.length?"Setup saved ✓":"Ready ✓ Tap + to add your first idea"); }
+}
+function wizardBack(){ if(wizStep>1){wizStep--;renderWizard();syncBack();} else closeWizard(); }
+function closeWizard(){
+  wizStep=0; localStorage.setItem(SK_WIZARD,"1");
+  document.getElementById("wizard-overlay").classList.remove("open");
+  if(document.getElementById("v-settings").classList.contains("active")) renderSettings();
+  refreshHome(); syncBack();
+}
+
 // ── CATEGORIES ─────────────────────────────────────────────
+const useOptions=sel=>Object.entries(USES).map(([k,u])=>`<option value="${k}" ${k===sel?"selected":""}>${u.icon} ${u.label}</option>`).join("");
 function renderCatList(){
   const el=document.getElementById("cat-list");
   if(!categories.length){el.innerHTML=`<div style="color:var(--text3);font-size:13px;padding:12px 0;">No categories yet.</div>`;return;}
@@ -1696,7 +1879,7 @@ function renderCatList(){
     <div class="settings-item">
       <div class="settings-item-row">
         <div class="settings-item-icon" style="background:${c.color}22;">${esc(c.icon)}</div>
-        <div class="settings-item-body"><div class="settings-item-name">${esc(c.label)}</div><div class="settings-item-meta">${projects.filter(p=>p.category===c.id).length} projects</div></div>
+        <div class="settings-item-body"><div class="settings-item-name">${esc(c.label)}</div><div class="settings-item-meta">${projects.filter(p=>p.category===c.id).length} projects · ${USES[c.use].label}</div></div>
         <div class="settings-item-actions">
           <button class="btn-icon" onclick="toggleRenameRow('cat','${c.id}')">✎</button>
           ${i>0?`<button class="btn-icon" onclick="moveCat(${i},-1)">↑</button>`:""}
@@ -1706,6 +1889,7 @@ function renderCatList(){
       </div>
       <div class="rename-row" id="cat-rename-${c.id}">
         <input class="rename-input" id="cat-rename-input-${c.id}" value="${esc(c.label)}" onkeydown="if(event.key==='Enter')saveRename('cat','${c.id}')" />
+        <select class="form-input" id="cat-use-${c.id}" aria-label="Kind of plan" style="flex-basis:100%;order:3;">${useOptions(c.use)}</select>
         <button class="btn-rename-save" onclick="saveRename('cat','${c.id}')">Save</button>
         <button class="btn-rename-cancel" onclick="toggleRenameRow('cat','${c.id}')">✕</button>
       </div>
@@ -1742,9 +1926,9 @@ function toggleRenameRow(type,id){
 function saveRename(type,id){
   const val=document.getElementById(`${type}-rename-input-${id}`).value.trim();
   if(!val){showToast("Name can't be empty");return;}
-  if(type==="cat"){categories=categories.map(c=>c.id===id?{...c,label:val}:c);if(!persist())return;renderCatList();refreshHome();}
+  if(type==="cat"){const use=document.getElementById("cat-use-"+id).value;categories=categories.map(c=>c.id===id?{...c,label:val,use}:c);if(!persist())return;renderCatList();refreshHome();}
   else            {statuses=statuses.map(s=>s.id===id?{...s,label:val}:s);if(!persist())return;renderStatusList();refreshHome();}
-  showToast("Renamed ✓");
+  showToast("Saved ✓");
 }
 function renderIconPicker(){document.getElementById("icon-picker").innerHTML=ICONS.map(ic=>`<div class="icon-option ${ic===newCatIcon?"selected":""}" onclick="selectIcon('${ic}')">${ic}</div>`).join("");}
 function renderColorPicker(){document.getElementById("color-picker").innerHTML=COLORS.map(col=>`<div class="color-option ${col===newCatColor?"selected":""}" style="background:${col}" onclick="selectColor('${col}')"></div>`).join("");}
@@ -1753,7 +1937,7 @@ function selectColor(col){newCatColor=col;renderColorPicker();}
 function addCategory(){
   const name=document.getElementById("new-cat-name").value.trim();
   if(!name){showToast("Enter a category name");return;}
-  categories.push({id:"cat_"+Date.now(),label:name,icon:newCatIcon,color:newCatColor});
+  categories.push({id:"cat_"+Date.now(),label:name,icon:newCatIcon,color:newCatColor,use:document.getElementById("new-cat-use").value});
   if(!persist()){categories.pop();return;}
   renderCatList();refreshHome();
   document.getElementById("new-cat-name").value="";
@@ -1774,7 +1958,7 @@ function addStatus(){
 function moveStat(i,dir){const j=i+dir;if(j<0||j>=statuses.length)return;[statuses[i],statuses[j]]=[statuses[j],statuses[i]];persist();renderStatusList();refreshHome();}
 function deleteStat(id){const n=projects.filter(p=>p.status===id).length;if(n&&!confirm(`${n} project(s) use this. Delete anyway?`))return;statuses=statuses.filter(s=>s.id!==id);persist();renderStatusList();refreshHome();showToast("Removed");}
 function clearAllProjects(){if(!confirm(`Delete all ${projects.length} project(s)? Cannot be undone.`))return;projects=[];persist();renderSettings();refreshHome();showToast("All projects cleared");}
-function resetDefaults(){if(!confirm("Restore defaults? Your projects are kept."))return;categories=JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));statuses=JSON.parse(JSON.stringify(DEFAULT_STATUSES));persist();renderSettings();refreshHome();showToast("Defaults restored");}
+function resetDefaults(){if(!confirm("Restore defaults? Your projects are kept."))return;categories=useCategories(savedUses());statuses=JSON.parse(JSON.stringify(DEFAULT_STATUSES));persist();renderSettings();refreshHome();showToast("Defaults restored");}
 
 // ── TICKER ─────────────────────────────────────────────────
 async function initTicker(){
@@ -1845,7 +2029,7 @@ window.onerror=function(msg,src,line,col,err){
   return true;
 };
 
-try{ init(); appStarted=true; } catch(e){ window.onerror(e.message,"",0,0,e); }
+try{ init(); appStarted=true; if(!localStorage.getItem(SK_WIZARD)&&!projects.length) openWizard(true); } catch(e){ window.onerror(e.message,"",0,0,e); }
 </script>
 </body>
 </html>

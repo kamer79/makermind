@@ -172,3 +172,18 @@ Format: `[vX.Y.Z] — YYYY-MM-DD`
 ### Changed
 - Pollinations: long questions work, and the app waits and tries again when the free limit is reached
 - Ready questions no longer invite the AI to invent links
+
+---
+
+## [v2.4.0] — 2026-12-31
+### Added
+- Plan anything: Making and electronics, Events, Travel, Shopping, Home and repairs, Learning, Something else
+- First-use setup in 3 steps: what you plan, voice language, AI engine. Open it again in Settings
+- Each kind of plan has its own blueprint sections, ready questions and examples
+- Every category has a kind of plan, which can be changed in Settings
+
+### Changed
+- Tagline: "Turn any idea into a plan"
+- Blueprints are written in the language of the idea
+- Existing categories stay as they are, as "Making and electronics"
+- The app opens even when the internet is slow: its fonts are now stored inside the app

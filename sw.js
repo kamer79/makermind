@@ -1,5 +1,5 @@
-const CACHE   = "makermind-v2.3.0";
-const VERSION = "2.3.0";
+const CACHE   = "makermind-v2.4.0";
+const VERSION = "2.4.0";
 const TICKER  = "/makermind/ticker.json";
 const ASSETS  = [
   "/makermind/",
@@ -7,7 +7,11 @@ const ASSETS  = [
   "/makermind/manifest.json",
   TICKER,
   "/makermind/icons/lnd-logo-192.png",
-  "/makermind/icons/lnd-logo-512.png"
+  "/makermind/icons/lnd-logo-512.png",
+  "/makermind/fonts/dm-sans-latin-ext.woff2",
+  "/makermind/fonts/dm-sans-latin.woff2",
+  "/makermind/fonts/syne-latin-ext.woff2",
+  "/makermind/fonts/syne-latin.woff2"
 ];
 
 self.addEventListener("install", e => {
@@ -32,7 +36,7 @@ self.addEventListener("activate", e => {
 
 self.addEventListener("fetch", e => {
   const url = e.request.url;
-  if(url.includes("anthropic.com")||url.includes("openrouter.ai")||url.includes("googleapis.com")||url.includes("pollinations.ai")||url.includes("fonts.")){
+  if(url.includes("anthropic.com")||url.includes("openrouter.ai")||url.includes("googleapis.com")||url.includes("pollinations.ai")){
     e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
     return;
   }
