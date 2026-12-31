@@ -187,3 +187,13 @@ Format: `[vX.Y.Z] — YYYY-MM-DD`
 - Blueprints are written in the language of the idea
 - Existing categories stay as they are, as "Making and electronics"
 - The app opens even when the internet is slow: its fonts are now stored inside the app
+
+---
+
+## [v2.5.0] — 2026-12-31
+### Added
+- "Paste an answer": keep an answer from Claude, ChatGPT, Gemini or any other AI app in the project
+
+### Changed
+- Milestones become short tasks, never cut in the middle of a word
+- The line above the name on the home screen is "Turn any idea into a plan"

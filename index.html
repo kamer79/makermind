@@ -57,7 +57,7 @@
     .app-brand { display:flex; align-items:center; gap:13px; }
     .app-brand img { display:block; border-radius:13px; }
     .app-subtitle a { color:var(--text2); text-decoration:none; }
-    .app-label { font-size:10px; letter-spacing:0.18em; color:var(--amber); font-weight:600; text-transform:uppercase; margin-bottom:4px; }
+    .app-label { font-size:10px; letter-spacing:0.12em; color:var(--amber); font-weight:600; text-transform:uppercase; margin-bottom:4px; }
     .app-title { font-family:'Syne',sans-serif; font-size:26px; font-weight:800; letter-spacing:-0.02em; color:#f1f5f9; line-height:1; }
     .app-subtitle { font-size:12px; color:var(--text3); margin-top:3px; }
     .search-wrap { position:relative; margin-top:14px; }
@@ -312,7 +312,7 @@
       <div class="app-brand">
         <a href="https://kamer79.github.io/labnextdoor/" target="_blank" rel="noopener"><img src="icons/lnd-logo-192.png" width="56" height="56" alt="Lab Next Door website" /></a>
         <div>
-          <div class="app-label">AI Project Copilot</div>
+          <div class="app-label">Turn any idea into a plan</div>
           <div class="app-title">MakerMind</div>
           <div class="app-subtitle"><a href="https://kamer79.github.io/labnextdoor/" target="_blank" rel="noopener">by Lab Next Door</a> · <span id="project-count">0 projects</span></div>
         </div>
@@ -451,7 +451,7 @@
       <div class="about-app-tag">Turn any idea into a plan</div>
       <div class="about-motto">Build. Break. Learn.</div>
       <div class="about-version-wrap">
-        <span class="about-version">v2.4.0 · PWA</span>
+        <span class="about-version">v2.5.0 · PWA</span>
         <button onclick="checkForUpdate()" style="background:transparent;color:var(--amber);border:1px solid rgba(245,158,11,0.3);border-radius:20px;padding:5px 14px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;">↻ Check for Update</button>
       </div>
     </div>
@@ -459,6 +459,13 @@
       <div class="about-section">
         <div class="about-section-title">What's New</div>
         <div class="about-card">
+          <div style="padding:14px 16px;border-bottom:1px solid var(--border);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span style="font-size:13px;font-weight:700;color:var(--amber);">v2.5.0</span>
+              <span style="font-size:10px;color:var(--text3);">2026-12-31</span>
+            </div>
+            <div style="font-size:12px;color:var(--text2);">📋 Paste an answer from another AI app into your project; milestones become short tasks</div>
+          </div>
           <div style="padding:14px 16px;border-bottom:1px solid var(--border);">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
               <span style="font-size:13px;font-weight:700;color:var(--amber);">v2.4.0</span>
@@ -646,6 +653,7 @@
         </div>
         <button class="btn-blueprint" type="button" onclick="openShare()">Investigate →</button>
       </div>
+      <button class="btn-milestones" type="button" onclick="openPaste()">📋 Paste an answer from another AI app</button>
       <div id="research-list"></div>
     </div>
     <div class="modal-footer">
@@ -716,7 +724,7 @@
   <div class="chooser-modal">
     <div class="modal-handle"></div>
     <div style="display:flex;justify-content:space-between;align-items:flex-start;"><div class="chooser-title">Investigate with AI</div><button class="close-btn" onclick="closeShare()" aria-label="Close">✕</button></div>
-    <div class="chooser-sub">Choose a question. <b>Ask here</b> saves the answer in this project. <b>Share</b> sends it to another app, such as Claude, ChatGPT or Gemini.</div>
+    <div class="chooser-sub">Choose a question. <b>Ask here</b> saves the answer in this project. <b>Share</b> sends it to another app, such as Claude, ChatGPT or Gemini; then use <b>Paste an answer</b> in the project to keep its answer.</div>
     <div id="share-asks" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;"></div>
     <input class="form-input" id="share-own" dir="auto" placeholder="Type your question…" oninput="document.getElementById('share-text').value=shareText()" style="display:none;margin-bottom:12px;" />
     <label class="form-label" for="share-text">This text will be sent. You can change it.</label>
@@ -727,6 +735,26 @@
       <button class="btn-ghost" onclick="copyShare()">Copy</button>
       <button class="btn-ghost" id="share-btn" onclick="sendShare()">Share</button>
       <button class="btn-primary" id="ask-btn" onclick="askHere()" style="flex:1;">Ask here →</button>
+    </div>
+  </div>
+</div>
+
+<!-- PASTE AN ANSWER -->
+<div class="overlay" id="paste-overlay" onclick="if(event.target===this)closePaste()">
+  <div class="chooser-modal">
+    <div class="modal-handle"></div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;"><div class="chooser-title">Paste an answer</div><button class="close-btn" onclick="closePaste()" aria-label="Close">✕</button></div>
+    <div class="chooser-sub">Copy the answer in the other AI app, then paste it here. It is kept in this project.</div>
+    <label class="form-label" for="paste-text">The answer</label>
+    <textarea class="form-input" id="paste-text" dir="auto" placeholder="Paste the answer here…" style="min-height:150px;font-size:12px;unicode-bidi:plaintext;"></textarea>
+    <button class="btn-ghost" id="paste-btn" type="button" onclick="pasteClipboard()" style="width:100%;margin:8px 0 14px;">📋 Paste</button>
+    <label class="form-label">Which app is it from?</label>
+    <div id="paste-from" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;"></div>
+    <label class="form-label" for="paste-ask">What did you ask? (optional)</label>
+    <input class="form-input" id="paste-ask" dir="auto" placeholder="e.g. What could go wrong?" style="margin-bottom:14px;" />
+    <div style="display:flex;gap:9px;">
+      <button class="btn-ghost" onclick="closePaste()">Cancel</button>
+      <button class="btn-primary" onclick="savePaste()" style="flex:1;">Save answer</button>
     </div>
   </div>
 </div>
@@ -774,7 +802,7 @@
 
 <script>
 // ── CONSTANTS ──────────────────────────────────────────────
-const APP_VERSION    = "2.4.0";
+const APP_VERSION    = "2.5.0";
 const SK_PROJECTS    = "mm-projects-v2";   // new key
 const SK_IDEAS_LEGACY= "mm-ideas-v1";      // old key for migration
 const SK_CATEGORIES  = "mm-categories-v1";
@@ -873,6 +901,11 @@ const DEFAULT_STATUSES = [
 ];
 
 const VERSION_NOTES = {
+  "2.5.0": [
+    "Paste an answer: keep an answer from Claude, ChatGPT, Gemini or any other AI app in your project",
+    "Milestones become short, clear tasks",
+    "New line at the top: Turn any idea into a plan"
+  ],
   "2.4.0": [
     "Plan anything: events, travel, shopping, home repairs, learning and more",
     "A short setup asks what you want to plan (open it again in Settings)",
@@ -941,7 +974,7 @@ const FALLBACK_TICKER = [
   {type:"use",     text:"Plan a build, a trip, an event, a purchase or a course"},
   {type:"ai",      text:"4 AI engines — Pollinations is free, no key needed"},
   {type:"tip",     text:"Use voice input to capture project ideas hands-free"},
-  {type:"version", text:"MakerMind v2.4.0 — plan events, trips, shopping and more"},
+  {type:"version", text:"MakerMind v2.5.0 — keep answers from any AI app in your project"},
   {type:"community",text:"Star us on GitHub — github.com/kamer79"},
 ];
 
@@ -1049,7 +1082,7 @@ function migrateV1(){
 const isOpen = id => document.getElementById(id).classList.contains("open");
 function openDepth(){
   return (document.getElementById("v-home").classList.contains("active")?0:1)
-    + ["overlay","chooser-overlay","share-overlay","import-overlay","unsaved-overlay"].filter(isOpen).length + wizStep;   // the setup has one step back per page
+    + ["overlay","chooser-overlay","share-overlay","paste-overlay","import-overlay","unsaved-overlay"].filter(isOpen).length + wizStep;   // the setup has one step back per page
 }
 function syncBack(){
   if(backMoving) return;                      // a step back is still running; this is called again when it ends
@@ -1063,6 +1096,7 @@ window.addEventListener("popstate",e=>{
     if(wizStep) wizardBack();
     else if(isOpen("unsaved-overlay")) closeUnsaved();
     else if(isOpen("import-overlay")) closeImport();
+    else if(isOpen("paste-overlay")) closePaste();
     else if(isOpen("share-overlay")) closeShare();
     else if(isOpen("chooser-overlay")) closeChooser();
     else if(isOpen("overlay")) requestClose();
@@ -1389,10 +1423,24 @@ function findMilestones(text){
   let to=lines.findIndex((l,i)=>i>from&&/^#+ /.test(l)); if(to<0) to=lines.length;
   // Only the main points, not the smaller ones indented under them.
   const points=lines.slice(from+1,to).filter(l=>/^ ?([-*•] |\d+[.)] |\**Phase )/i.test(l));
-  return points.map(l=>l.trim().replace(/^([-*•]|\d+[.)])\s+/,"").replace(/\*\*|__|`/g,"").trim().slice(0,200)).filter(Boolean).slice(0,20);
+  return points.map(l=>shortTask(l.trim().replace(/^([-*•]|\d+[.)])\s+/,""))).filter(Boolean).slice(0,20);
+}
+// A task is one short line. The full text stays in the blueprint.
+const TASK_MAX=90;
+function shortTask(text){
+  let t=text.replace(/\*\*|__|`/g,"").replace(/^\s*\[[ xX]?\]\s*/,"").trim();   // some AIs write "[ ]" in front
+  // "Phase 1 (Week 2): Book" -> "Week 2: Book"
+  t=t.replace(/^(?:(?:phase|step|milestone)\s*\d+|(?:المرحلة|الخطوة)\s+[^\s:(]+)\s*(?:\(([^)]*)\))?\s*[:\-–—]\s*(?=\S)/i,(m,when)=>when?when+": ":"");
+  t=t.replace(/^\[(.*)\]$/,"$1").trim();
+  if(t.length<=TASK_MAX) return t;
+  const part=t.slice(0,TASK_MAX+1), ends=re=>[...part.matchAll(re)].map(m=>m.index).filter(i=>i>=30).pop();
+  const sentence=ends(/(?<!\b(?:e\.g|i\.e|approx|etc|vs|no))[.!?؟](?=\s)/gi);
+  if(sentence) return t.slice(0,sentence+1);
+  const cut=ends(/[,;،؛](?=\s)|\s[(–—-](?=.)/g)||ends(/\s/g)||TASK_MAX;
+  return t.slice(0,cut).trim()+"…";
 }
 function newMilestones(){
-  const have=new Set(currentTasks.map(t=>t.text));
+  const have=new Set(currentTasks.flatMap(t=>[t.text,shortTask(t.text)]));   // also tasks added before 2.5.0, which were longer
   return [...new Set(findMilestones(blueprintOutput))].filter(m=>!have.has(m));
 }
 function showMilestones(){document.getElementById("milestones-btn").style.display=newMilestones().length?"block":"none";}
@@ -1446,9 +1494,7 @@ Format your response EXACTLY like this (use these exact headers, in English):
 ${use.sections.map(([h,what])=>`## ${h}\n- ${what}`).join("\n\n")}
 
 ## 🏁 MILESTONES
-- Phase 1: [description]
-- Phase 2: [description]
-- Phase 3: [description]
+3 to 6 lines starting with "- ". Each line is one clear action for a to-do list, at most 10 words, with no brackets, checkbox or explanation.
 
 ## ✅ FIRST STEP
 One specific, concrete action to take today.
@@ -1532,11 +1578,13 @@ async function copyShare(){
   let ok=false;
   try{ await navigator.clipboard.writeText(el.value); ok=true; }
   catch{ el.select(); try{ok=document.execCommand("copy");}catch{} }
+  if(ok) rememberSent();
   showToast(ok?"Copied ✓ Paste it in your AI app":"Could not copy. Select the text and copy it");
 }
 async function sendShare(){
   if(ownQuestionMissing()) return;
   if(!navigator.share) return copyShare();
+  rememberSent();
   try{ await navigator.share({text:document.getElementById("share-text").value}); }
   catch(e){ if(e.name!=="AbortError") copyShare(); }   // AbortError: the user closed the Share menu
 }
@@ -1558,6 +1606,60 @@ function deleteResearch(id){
   if(p){ p.research=currentResearch.slice(); persist(); renderCards(); }
   renderResearch();
 }
+// An answer from another AI app, pasted by hand.
+const PASTE_APPS=["Claude","ChatGPT","Gemini","Other app"];
+let pasteFrom="Other app";
+const askLabel=()=>shareAsk==="own"?document.getElementById("share-own").value.trim():shareAsks().find(a=>a.id===shareAsk).label;
+// Remembers what was sent, so the pasted answer gets the right question.
+function rememberSent(){ if(modalCtx) modalCtx.sent={ask:askLabel(),text:document.getElementById("share-text").value.trim()}; }
+function openPaste(){
+  if(!modalCtx) return;
+  cancelVoice();
+  document.getElementById("paste-text").value="";
+  document.getElementById("paste-ask").value=modalCtx.sent?.ask||"";
+  document.getElementById("paste-btn").style.display=navigator.clipboard?.readText?"block":"none";
+  pickPasteApp(pasteFrom);
+  document.getElementById("paste-overlay").classList.add("open"); syncBack();
+}
+function pickPasteApp(name){
+  pasteFrom=name;
+  document.getElementById("paste-from").innerHTML=PASTE_APPS.map(a=>`<button type="button" class="fpill ${a===name?"active":""}" aria-pressed="${a===name}" onclick="pickPasteApp('${a}')">${a}</button>`).join("");
+}
+async function pasteClipboard(){
+  const el=document.getElementById("paste-text");
+  let text="";
+  try{ text=await navigator.clipboard.readText(); }
+  catch{ showToast("Not allowed here. Hold your finger on the box and tap Paste"); el.focus(); return; }
+  if(!text.trim()){ showToast("Nothing copied yet"); return; }
+  el.value=text;
+}
+function closePaste(ask=true){
+  if(ask&&document.getElementById("paste-text").value.trim()&&!confirm("Close without saving this answer?")) return;
+  document.getElementById("paste-text").value="";
+  document.getElementById("paste-overlay").classList.remove("open"); syncBack();
+}
+function savePaste(){
+  const text=document.getElementById("paste-text").value.trim();
+  if(!text){ showToast("Paste the answer first"); return; }
+  if(text===modalCtx.sent?.text){ showToast("This is your question. Copy the answer in the other app first"); return; }
+  const item={id:newId(),ask:document.getElementById("paste-ask").value.trim()||"Pasted answer",text,engine:pasteFrom==="Other app"?"":pasteFrom,at:new Date().toISOString()};
+  const p=modalCtx.id&&projects.find(x=>x.id===modalCtx.id);
+  if(p){
+    const before=[p.research,p.updatedAt];
+    p.research=[item,...(p.research||[])]; p.updatedAt=item.at;
+    if(!persist()){ [p.research,p.updatedAt]=before; return; }   // storage full: the window stays open, the text is not lost
+    renderCards();
+  }
+  currentResearch=[item,...currentResearch];
+  closePaste(false); showAnswer(item.id);
+  showToast(p?"Answer saved in the project ✓":"Answer added. Save the project to keep it");
+}
+// Open one answer and scroll only the project window. scrollIntoView would also move the page behind it.
+function showAnswer(id){
+  renderResearch(id);
+  const win=document.querySelector("#overlay .modal"), el=document.getElementById("research-"+id);
+  win.scrollTop+=el.getBoundingClientRect().top-win.getBoundingClientRect().top-70;
+}
 function showAsking(){
   const busy=!!modalCtx?.asking, b=document.getElementById("ask-btn");
   b.disabled=busy; b.textContent=busy?"Thinking…":"Ask here →";
@@ -1568,8 +1670,7 @@ async function askHere(){
   if(!ctx||ctx.asking||ownQuestionMissing()) return;
   if(!aiEngine){ openChooser(askHere); return; }
   if(engineNeedsKey()){ closeShare(); goAddKey(); return; }
-  const ask=shareAsk==="own"?document.getElementById("share-own").value.trim():shareAsks().find(a=>a.id===shareAsk).label;
-  const engine=ENGINE_NAMES[aiEngine];
+  const ask=askLabel(), engine=ENGINE_NAMES[aiEngine];
   ctx.asking=true; showAsking(); showShareError("");
   let text="", error="";
   try{ text=await runEngine(document.getElementById("share-text").value); }
@@ -1592,10 +1693,7 @@ async function askHere(){
   if(!here){ if(saved) showToast(`New answer saved in "${p.title}" ✓`); return; }
   currentResearch=[item,...currentResearch];
   if(isOpen("share-overlay")){
-    closeShare(); renderResearch(item.id);
-    // Scroll only the project window. scrollIntoView would also move the page behind it.
-    const win=document.querySelector("#overlay .modal"), el=document.getElementById("research-"+item.id);
-    win.scrollTop+=el.getBoundingClientRect().top-win.getBoundingClientRect().top-70;
+    closeShare(); showAnswer(item.id);
   } else renderResearch();
   if(saved) showToast(p?"Answer saved in the project ✓":"Answer ready. Save the project to keep it");
 }
