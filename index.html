@@ -44,7 +44,7 @@
 
     /* TICKER */
     #ticker-bar { position:relative; background:#0a0a0f; border-bottom:1px solid var(--border); height:28px; overflow:hidden; flex-shrink:0; cursor:pointer; user-select:none; }
-    #ticker-track { display:flex; align-items:center; height:100%; white-space:nowrap; animation:ticker-scroll 60s linear infinite; }
+    #ticker-track { display:flex; width:max-content; align-items:center; height:100%; white-space:nowrap; animation:ticker-scroll 60s linear infinite; }
     #ticker-bar:hover #ticker-track { animation-play-state:paused; }
     @keyframes ticker-scroll { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
     .ticker-item { display:inline-flex; align-items:center; gap:6px; padding:0 28px; font-size:11px; font-weight:500; letter-spacing:0.02em; }
@@ -451,7 +451,7 @@
       <div class="about-app-tag">Turn any idea into a plan</div>
       <div class="about-motto">Build. Break. Learn.</div>
       <div class="about-version-wrap">
-        <span class="about-version">v2.5.0 · PWA</span>
+        <span class="about-version">v2.5.1 · PWA</span>
         <button onclick="checkForUpdate()" style="background:transparent;color:var(--amber);border:1px solid rgba(245,158,11,0.3);border-radius:20px;padding:5px 14px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;">↻ Check for Update</button>
       </div>
     </div>
@@ -802,7 +802,7 @@
 
 <script>
 // ── CONSTANTS ──────────────────────────────────────────────
-const APP_VERSION    = "2.5.0";
+const APP_VERSION    = "2.5.1";
 const SK_PROJECTS    = "mm-projects-v2";   // new key
 const SK_IDEAS_LEGACY= "mm-ideas-v1";      // old key for migration
 const SK_CATEGORIES  = "mm-categories-v1";
@@ -901,6 +901,7 @@ const DEFAULT_STATUSES = [
 ];
 
 const VERSION_NOTES = {
+  "2.5.1": ["The moving tips at the top run at a normal speed, and all of them are shown"],
   "2.5.0": [
     "Paste an answer: keep an answer from Claude, ChatGPT, Gemini or any other AI app in your project",
     "Milestones become short, clear tasks",
@@ -974,7 +975,7 @@ const FALLBACK_TICKER = [
   {type:"use",     text:"Plan a build, a trip, an event, a purchase or a course"},
   {type:"ai",      text:"4 AI engines — Pollinations is free, no key needed"},
   {type:"tip",     text:"Use voice input to capture project ideas hands-free"},
-  {type:"version", text:"MakerMind v2.5.0 — keep answers from any AI app in your project"},
+  {type:"version", text:"MakerMind v2.5.1 — keep answers from any AI app in your project"},
   {type:"community",text:"Star us on GitHub — github.com/kamer79"},
 ];
 
@@ -2080,7 +2081,8 @@ function renderTicker(){
     html+=`<span class="ticker-item" data-idx="${idx%tickerItems.length}" style="color:${cfg.color}"><span>${cfg.icon}</span><span>${esc(item.text)}</span></span><span class="ticker-sep">·····</span>`;
   });
   track.innerHTML=html;
-  const dur=Math.max(40,Math.min(100,tickerItems.reduce((a,i)=>a+i.text.length,0)*0.35));
+  // The text is there twice, and moves by one copy (half the width) at 60 pixels a second.
+  const dur=Math.round((track.scrollWidth/2||6000)/60);
   track.style.animation=`ticker-scroll ${dur}s linear infinite`;
 }
 function handleTickerTap(e){
