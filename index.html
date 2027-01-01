@@ -286,7 +286,6 @@
     .about-row-arrow { color:var(--text3); font-size:14px; }
     .about-brand-block { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px; text-align:center; }
     .about-brand-name { font-family:'Syne',sans-serif; font-size:20px; font-weight:800; color:#f1f5f9; }
-    .about-brand-sub { font-size:12px; color:var(--text3); margin-top:4px; line-height:1.6; }
     .about-brand-motto { font-size:11px; color:var(--amber); font-weight:700; letter-spacing:0.1em; text-transform:uppercase; margin-top:10px; display:inline-block; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.2); border-radius:20px; padding:4px 14px; }
     .about-feature-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
     .about-feature { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px; }
@@ -451,7 +450,7 @@
       <div class="about-app-tag">Turn any idea into a plan</div>
       <div class="about-motto">Build. Break. Learn.</div>
       <div class="about-version-wrap">
-        <span class="about-version">v2.5.1 · PWA</span>
+        <span class="about-version">v2.5.2 · PWA</span>
         <button onclick="checkForUpdate()" style="background:transparent;color:var(--amber);border:1px solid rgba(245,158,11,0.3);border-radius:20px;padding:5px 14px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;">↻ Check for Update</button>
       </div>
     </div>
@@ -529,7 +528,6 @@
         <div class="about-brand-block">
           <img src="icons/lnd-logo-192.png" width="64" height="64" alt="Lab Next Door" style="border-radius:14px;margin-bottom:10px;" />
           <div class="about-brand-name">Karim Amer</div>
-          <div class="about-brand-sub">Electrical and electronics engineer · telecom<br>25 years of experience · Cairo, Egypt</div>
           <a class="about-brand-motto" href="https://kamer79.github.io/labnextdoor/" target="_blank" rel="noopener" style="text-decoration:none;">Lab Next Door ↗</a>
         </div>
       </div>
@@ -802,7 +800,7 @@
 
 <script>
 // ── CONSTANTS ──────────────────────────────────────────────
-const APP_VERSION    = "2.5.1";
+const APP_VERSION    = "2.5.2";
 const SK_PROJECTS    = "mm-projects-v2";   // new key
 const SK_IDEAS_LEGACY= "mm-ideas-v1";      // old key for migration
 const SK_CATEGORIES  = "mm-categories-v1";
@@ -901,6 +899,7 @@ const DEFAULT_STATUSES = [
 ];
 
 const VERSION_NOTES = {
+  "2.5.2": ["Shorter \"Created by\" part on the About page"],
   "2.5.1": ["The moving tips at the top run at a normal speed, and all of them are shown"],
   "2.5.0": [
     "Paste an answer: keep an answer from Claude, ChatGPT, Gemini or any other AI app in your project",
@@ -975,7 +974,7 @@ const FALLBACK_TICKER = [
   {type:"use",     text:"Plan a build, a trip, an event, a purchase or a course"},
   {type:"ai",      text:"4 AI engines — Pollinations is free, no key needed"},
   {type:"tip",     text:"Use voice input to capture project ideas hands-free"},
-  {type:"version", text:"MakerMind v2.5.1 — keep answers from any AI app in your project"},
+  {type:"version", text:"MakerMind v2.5.2 — keep answers from any AI app in your project"},
   {type:"community",text:"Star us on GitHub — github.com/kamer79"},
 ];
 

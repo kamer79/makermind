@@ -1,5 +1,5 @@
-const CACHE   = "makermind-v2.5.1";
-const VERSION = "2.5.1";
+const CACHE   = "makermind-v2.5.2";
+const VERSION = "2.5.2";
 const TICKER  = "/makermind/ticker.json";
 const ASSETS  = [
   "/makermind/",
